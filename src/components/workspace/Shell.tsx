@@ -9,6 +9,7 @@ import { useHydrated, useWorkspace } from "@/lib/storage/store";
 
 const nav = [
   { href: "/workspace", label: "Overview", exact: true },
+  { href: "/workspace/benchmarks", label: "Benchmarks" },
   { href: "/workspace/prospects", label: "Prospects" },
   { href: "/workspace/audit", label: "Audit generator" },
   { href: "/workspace/ops", label: "Operations" },

@@ -15,11 +15,11 @@ function resolveSiteUrl() {
  */
 export const site = {
   name: "Reputrail",
-  tagline: "Your reputation. In good hands.",
+  tagline: "See how your reviews compare.",
   description:
-    "Human-led reputation management for Australian trades, home services and property managers. We look after your reviews, respond to customers and help resolve complaints before they cost you the next job.",
+    "The Reputation Benchmark is a five-page report on your Google rating, reviews and replies, set beside three to five local competitors. Checked by a person, every figure dated. For Australian trades, home services and property managers.",
   /** One short line for link previews (WhatsApp, Messenger, LinkedIn truncate long descriptions). */
-  preview: "Human-led reputation management for Australian trades, home services and property managers.",
+  preview: "A five-page report on how your Google reviews compare with the businesses next to you. Checked by a person.",
   /**
    * Absolute origin for metadata, Open Graph images, the sitemap and robots.
    * Set NEXT_PUBLIC_SITE_URL in production. On Vercel previews it falls back to
@@ -28,7 +28,8 @@ export const site = {
   url: resolveSiteUrl(),
   locale: "en-AU",
   region: "Sydney, NSW",
-  email: "hello@reputrail.com.au",
+  /** Override with NEXT_PUBLIC_CONTACT_EMAIL once the real mailbox is confirmed. */
+  email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "hello@reputrail.com.au",
   /** Leave empty until a business line exists; the UI hides it when blank. */
   phone: "" as string,
   /** Founder details are intentionally blank until supplied. */
@@ -39,57 +40,20 @@ export const site = {
   /** Business identifiers shown in the footer once registered. */
   abn: "" as string,
   pricing: {
-    /** Reduce `places` honestly as pilots are signed; the pilot panel hides the count at zero. */
-    pilot: { label: "Founding customer pilot", price: 299, period: "for the first 30 days", places: 3 as number },
-    plans: [
-      {
-        id: "essential",
-        name: "Essential",
-        price: 299,
-        summary: "Your reviews watched and answered.",
-        includes: ["Google, hipages and Facebook checked every working day", "Replies drafted and published with your approval", "One-page monthly report"],
-        fit: "Owner-operators and small crews.",
-      },
-      {
-        id: "managed",
-        name: "Managed",
-        price: 499,
-        summary: "Essential, plus winning customers back.",
-        includes: ["Everything in Essential", "Customer recovery: we prepare the call, you make it", "Review requests after every completed job"],
-        fit: "Businesses with 3 to 15 staff and a steady flow of jobs.",
-        featured: true,
-      },
-      {
-        id: "premium",
-        name: "Premium",
-        price: 799,
-        summary: "For operators who win work on reputation.",
-        includes: ["Everything in Managed", "Monthly competitor and customer-feedback insights", "Complaint and warranty follow-up, plus a monthly call"],
-        fit: "Multi-crew or multi-location businesses.",
-      },
-    ],
+    benchmark: { name: "Reputation Benchmark", price: 190 },
+    /** Reduce `places` honestly as founding customers sign; the note hides at zero. */
+    founding: { price: 95, places: 5 as number },
+    watch: { name: "Watch", price: 99 },
+    managed: { name: "Managed", price: 499 },
+  },
+  sample: {
+    pdf: "/sample/reputrail-sample-benchmark.pdf",
+    pages: 5,
   },
 } as const;
 
 export const nav = [
+  { href: "/#sample", label: "Sample report" },
   { href: "/#how-it-works", label: "How it works" },
   { href: "/#pricing", label: "Pricing" },
-  { href: "/#faq", label: "FAQ" },
-] as const;
-
-export const trades = [
-  { name: "Plumbers", why: "Emergency callers pick from the first listings they see, and they look at the rating and the latest review." },
-  { name: "Electricians", why: "Safety and licensing make trust the whole sale." },
-  { name: "Air conditioning", why: "Big installs, seasonal rushes and warranty callbacks." },
-  { name: "Builders and renovators", why: "Long jobs, big deposits, nervous clients." },
-  { name: "Landscapers", why: "Finish is judged in photos; referrals are the pipeline." },
-  { name: "Roofers and other home services", why: "Urgent, high-value work from people who check first." },
-  { name: "Property managers", why: "Tenants and landlords review the agency, and a complaint goes public fast." },
-] as const;
-
-export const serviceGroups = [
-  { name: "Review management", items: ["Google, hipages and Facebook, every working day", "Nothing published without your approval"] },
-  { name: "Customer recovery", items: ["Bad reviews escalated the same day", "Outcomes recorded and followed up"] },
-  { name: "Reputation growth", items: ["Honest review requests after every job", "Every customer asked, not just the happy ones"] },
-  { name: "Reporting and insights", items: ["One page a month", "What customers keep praising and complaining about"] },
 ] as const;

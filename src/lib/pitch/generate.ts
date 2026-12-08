@@ -52,13 +52,13 @@ export function pickObservation(p: Prospect): Observation {
   if (p.negativeResponsePct !== null && p.negativeResponsePct < 50 && (p.oneStar ?? 0) + (p.twoStar ?? 0) + (p.threeStar ?? 0) > 0) {
     const neg = (p.oneStar ?? 0) + (p.twoStar ?? 0) + (p.threeStar ?? 0);
     return {
-      text: `You've got ${neg} review${neg === 1 ? "" : "s"} at three stars or under and ${p.negativeResponsePct === 0 ? "none of them have" : `only about ${p.negativeResponsePct}% have`} a reply. Those are the ones the next customer reads first.`,
+      text: `You've got ${neg} review${neg === 1 ? "" : "s"} at three stars or under and ${p.negativeResponsePct === 0 ? "none of them have" : `only about ${p.negativeResponsePct}% have`} a reply. Anyone reading your reviews can see that.`,
       basis: "observed",
     };
   }
   if (p.ownerResponsePct !== null && p.ownerResponsePct < 40 && p.reviewCount !== null) {
     return {
-      text: `Of your last 20 reviews, ${p.ownerResponsesLast20 !== null ? `${p.ownerResponsesLast20} got` : `about ${p.ownerResponsePct}% got`} a reply from the business. Customers notice the silence more than the stars.`,
+      text: `Of your last 20 reviews, ${p.ownerResponsesLast20 !== null ? `${p.ownerResponsesLast20} got` : `about ${p.ownerResponsePct}% got`} a reply from the business. Anyone reading your reviews can see which ones got an answer.`,
       basis: "observed",
     };
   }
@@ -67,7 +67,7 @@ export function pickObservation(p: Prospect): Observation {
   }
   if (hasRating && p.reviewCount !== null) {
     return {
-      text: `On ${src} you're sitting at ${p.googleRating!.toFixed(1)} from ${p.reviewCount} review${p.reviewCount === 1 ? "" : "s"}. For the work you do, that's thinner than it should be.`,
+      text: `On ${src} you're sitting at ${p.googleRating!.toFixed(1)} from ${p.reviewCount} review${p.reviewCount === 1 ? "" : "s"}. I'd like to show you how that sits next to the businesses Google shows beside you.`,
       basis: "observed",
     };
   }
@@ -75,7 +75,7 @@ export function pickObservation(p: Prospect): Observation {
     return { text: `The reviews that mention a problem keep coming back to the same thing: ${p.recurringComplaints.trim().replace(/\.$/, "")}.`, basis: "research" };
   }
   return {
-    text: "I had a look at how the business shows up when someone searches the name, and I'd like to show you what I found.",
+    text: "I had a look at what someone sees when they search for the business, and I'd like to show you what I found.",
     basis: "none",
   };
 }
@@ -87,7 +87,7 @@ export function findGaps(p: Prospect): Gap[] {
   if (p.oneStar === null && p.twoStar === null && p.threeStar === null) gaps.push({ field: "Star breakdown (1, 2, 3 star)", why: "Tap the rating to see the bar chart. Negative reviews are the whole pitch." });
   if (p.ownerResponsesLast20 === null) gaps.push({ field: "Owner replies in the last 20", why: "Sort by newest, count how many of the first 20 have a response from the owner." });
   if (p.negativeLast12m === null) gaps.push({ field: "Negatives in the last 12 months", why: "Sort by lowest rating and count anything three stars or under dated in the last year." });
-  if (!p.responseTimeEstimate.trim()) gaps.push({ field: "Newest review date", why: "If the newest review is months old, say so: recency is what Google and customers weigh." });
+  if (!p.responseTimeEstimate.trim()) gaps.push({ field: "Newest review date", why: "If the newest review is months old, say so. It's a dated fact the owner can check." });
   return gaps;
 }
 
@@ -122,13 +122,12 @@ export function generatePitch(p: Prospect, situation: PitchSituation, founderNam
   const trade = tradeWords[p.trade] ?? `${p.trade.toLowerCase()}`;
   const obs = pickObservation(p);
   const gaps = findGaps(p);
-  const pilot = site.pricing.pilot;
-  const essential = site.pricing.plans[0].price;
-  const audit = `I'm doing free one-page audits for a handful of ${trade} businesses: your numbers next to three competitors near you, what customers keep saying, and the three things I'd fix first. It uses only what's public, no logins.`;
-  const priceLine = `If you ever wanted us to run it, plans start at ${money(essential)} a month, month to month, and the first three customers get the full service at ${money(pilot.price)} ${pilot.period}. But the audit comes first, and it's yours either way.`;
+  const { benchmark, founding, watch, managed } = site.pricing;
+  const audit = `I put together a five-page Reputation Benchmark for ${trade} businesses: your public Google figures next to three to five businesses Google shows beside you, the three things most worth your attention, and the steps in order. I read every figure from the public listings myself and record the date. No logins. The price is ${money(benchmark.price)}. For the first five customers it's ${money(founding.price)} up front, refunded in full if you tell me it wasn't useful, in return for 20 minutes of feedback.`;
+  const priceLine = `Later, if you want it kept up, Watch is ${money(watch.price)} a month with no lock-in: a monthly check of your own listing and reply drafts you approve and post yourself. But the Benchmark comes first.`;
   const bestTime = bestTimeFor(p);
   const common: string[] = [
-    "Say who you are in the first sentence and that you're not selling anything today.",
+    "Say who you are in the first sentence and that it's a sales call.",
     "Use one observation you've seen yourself. If the record is thin, open Google Maps before you dial.",
   ];
 
@@ -137,11 +136,11 @@ export function generatePitch(p: Prospect, situation: PitchSituation, founderNam
       return {
         situation, channel: "phone", title: "First call", observation: obs, gaps, bestTime,
         lines: [
-          `Morning, it's ${me} from Reputrail. Is the owner about? It's about ${biz}'s reviews, I'll be quick and I'm not selling anything today.`,
-          `Hi, ${me} here. I run a small service that looks after online reviews and customer follow-up for ${trade} businesses. Have you got two minutes? I'm not going to pitch you.`,
-          `I was looking at ${biz} against a few other ${trade} businesses around ${area}. ${obs.text}`,
+          `Morning, it's ${me} from Reputrail. Is the owner about? It's about ${biz}'s Google reviews. This is a sales call, so I'll be quick.`,
+          `Hi, ${me} here. I run a small one-person service in Sydney that compares ${trade} businesses' public Google reviews. This is a sales call. Have you got two minutes?`,
+          `I was looking at ${biz} next to a few other ${trade} businesses around ${area}. ${obs.text}`,
           `Can I ask how you handle reviews now? Who sees them, who replies, and what happens when a bad one comes in?`,
-          `That's useful, thanks. Can I do one thing for you? ${audit} What email should I send it to?`,
+          `That's useful, thanks. Can I tell you what I do? ${audit} Would you like one? If so, what email should I send the details to?`,
           `If they ask the price: ${priceLine}`,
           `If no: "No worries at all. Who else should I be talking to?"`,
         ],
@@ -151,8 +150,8 @@ export function generatePitch(p: Prospect, situation: PitchSituation, founderNam
       return {
         situation, channel: "phone", title: "Voicemail or gatekeeper", observation: obs, gaps, bestTime,
         lines: [
-          `Gatekeeper: "It's ${me} from Reputrail. I've had a look at ${biz}'s reviews against a few competitors nearby and wanted to pass it on to the owner. Nothing to buy. When's a good time to catch them?"`,
-          `Voicemail (under 20 seconds): "Hi, it's ${me} from Reputrail. I run a small service that looks after reviews for ${trade} businesses. I noticed something about how ${biz} shows up online and I've put a free one-page audit together. I'll try again ${bestTime.includes("am") ? "tomorrow morning" : "later this week"}; otherwise it's ${site.email}. Thanks."`,
+          `Gatekeeper: "It's ${me} from Reputrail. I've had a look at ${biz}'s reviews against a few competitors nearby and wanted to pass it on to the owner. When's a good time to catch them?"`,
+          `Voicemail (under 20 seconds): "Hi, it's ${me} from Reputrail. I run a small one-person service in Sydney that compares ${trade} businesses' public Google reviews. This is a sales call. I noticed something about ${biz}'s listing and can put a short report together on it. I'll try again ${bestTime.includes("am") ? "tomorrow morning" : "later this week"}; otherwise it's ${site.email}. Thanks."`,
           `Then log the touch here and set the next action to the time the gatekeeper gave you.`,
         ],
         tips: ["Don't leave the observation on voicemail; it reads as criticism without the conversation.", "Two attempts by phone, then switch to the first email. Never text a mobile.", `Best time: ${bestTime}`],
@@ -163,43 +162,43 @@ export function generatePitch(p: Prospect, situation: PitchSituation, founderNam
         lines: [
           `Subject: One observation about ${biz}'s reviews`,
           `Hi there,`,
-          `I run Reputrail, a small Australian service that looks after online reviews and customer follow-up for ${trade} businesses: a person reads every review, drafts the reply in your voice for your approval, and rings you the same working day when something needs handling.`,
+          `I run Reputrail, a one-person service in Sydney. I read the public Google listings for ${trade} businesses by hand and compare them in a short report, with the date of every figure.`,
           `Looking at ${biz} alongside other ${trade} businesses around ${area}, I noticed one thing. ${obs.text}`,
           `${audit} Would you like one?`,
           `If not, reply "no thanks" and I won't write again.`,
           `${me} · Reputrail · ${site.phone || "[your number]"} · ${site.url.replace(/^https?:\/\//, "")}`,
         ],
-        tips: ["Only to a published business address (info@, the contact page). The opt-out line is required and we honour it within five working days.", "No attachments on a first email; the audit comes after they say yes."],
+        tips: ["Only to a published business address (info@, the contact page). The opt-out line is required and we act on it quickly.", "No attachments on a first email; the report comes after they say yes and pay."],
       };
     case "no_reply":
       return {
         situation, channel: p.contactMethod.toLowerCase().includes("form") && !/\d{4}/.test(p.contactMethod) ? "email" : "phone", title: "Second and last touch", observation: obs, gaps, bestTime,
         lines: [
-          `Phone: "Hi, ${me} from Reputrail again. I ${p.lastContacted ? "rang" : "sent a note"} the other day about ${biz}'s reviews. I've gone ahead and put the one-page audit together; it's free and it's yours. Where should I send it?"`,
-          `Email: "Hi there, following up once. I've put together the free audit on ${biz}: where you sit next to three ${trade} businesses near you and what I'd fix first. Reply with the best email and I'll send it over. If it's not of interest, no reply needed and I won't follow up again."`,
+          `Phone: "Hi, ${me} from Reputrail again. I ${p.lastContacted ? "rang" : "sent a note"} the other day about ${biz}'s reviews. I can put the Benchmark together for ${biz}. It's ${money(founding.price)} up front for the first five, refunded if it wasn't useful. Can I send you the details?"`,
+          `Email: "Hi there, following up once. I can put together a Benchmark on ${biz}: where you sit next to the ${trade} businesses Google shows beside you, and the steps in order. It's ${money(founding.price)} up front for the first five customers, refunded in full if it wasn't useful. Reply with the best email and I'll send the details. If it's not of interest, no reply needed and I won't follow up again."`,
           `If they still don't respond: move the record to the quarterly check-in list. Two touches, then stop.`,
         ],
-        tips: ["Lead with the audit being done, not the observation again.", "This is the last unprompted touch. After this, quarterly only.", "Prepare the audit before this call so 'it's ready' is true: use Prepare audit above."],
+        tips: ["Lead with the offer, not the observation again.", "This is the last unprompted touch. After this, quarterly only.", "Don't start the report until they've said yes and paid."],
       };
     case "interested":
       return {
         situation, channel: "email", title: "They want the audit", observation: obs, gaps, bestTime,
         lines: [
-          `Before you send anything: open Google Maps, fill the gaps below in the research record, then Prepare audit. Send it within two working days of the call.`,
+          `Before you send anything: open Benchmarks in the workspace and complete the case. Aim to send it within 3 working days of payment. That's a target.`,
           `Subject: Your reputation audit, ${biz}`,
-          `Hi [name], thanks for the time ${p.lastContacted ? "the other day" : "today"}. Attached is the one-page audit on ${biz}; the three things I'd fix first are in the bottom third. Two things you said stuck with me: "[quote]" and "[quote]".`,
-          `If you'd like us to take this on for a month, reply "let's do it" and I'll send the one-page agreement and the Google manager invite instructions; it's a two-minute job on your end and you can remove us in one click. If not, no hard feelings, and thanks again for the insight.`,
+          `Hi [name], thanks for the time ${p.lastContacted ? "the other day" : "today"}. Attached is the Benchmark on ${biz}; the three things most worth your attention are in it, with the steps in order. Two things you said stuck with me: "[quote]" and "[quote]".`,
+          `If you'd like it kept up, Watch is ${money(watch.price)} a month: one check a month of your own listing, reply drafts you approve and post yourself, and a refreshed Benchmark twice a year. Reply "Watch" and I'll send an invoice. If not, no hard feelings, and thanks again for the insight.`,
           `${me}`,
           `Five working days later, one check-in: "Did the audit land? Anything you disagree with?"`,
         ],
-        tips: ["Quote their own words back; it proves someone listened.", `Pilot terms if they ask: Managed plan at ${money(pilot.price)} ${pilot.period}, nothing renews automatically, continue at ${money(site.pricing.plans[1].price)} a month or stop.`, "Move the stage to Audit prepared once it's sent, then Meeting booked if they want to talk."],
+        tips: ["Quote their own words back; it proves someone listened.", `Terms if they ask: the Benchmark is ${money(benchmark.price)}. The first five pay ${money(founding.price)} up front, refunded in full if it wasn't useful, for 20 minutes of feedback. Watch is ${money(watch.price)} a month with no lock-in. Managed is ${money(managed.price)} a month, by arrangement, and needs Reputrail added as a manager on their Google Business Profile (never a password). Raise Managed only if they ask.`, "Ask \"Which figure in this surprised you?\" and record the answer and minutes spent. Move the stage to Audit prepared once it's sent, then Meeting booked if they want to talk."],
       };
     case "not_now":
       return {
         situation, channel: "email", title: "Not now", observation: obs, gaps, bestTime,
         lines: [
-          `On the call: "No worries at all. Can I send the one-page audit anyway? It's yours to keep and there's no follow-up from me beyond one check-in in a few months." Then: "Who else should I be talking to?"`,
-          `Same-day note: "Hi [name], thanks for being straight with me. The audit on ${biz} is attached in case it's useful. I'll check in around [month, three months from now] and otherwise leave you alone. If anything changes before then, you've got my number. ${me}"`,
+          `On the call: "No worries at all. Can I check in once in a few months? That's the only follow-up from me." Then: "Who else should I be talking to?"`,
+          `Same-day note: "Hi [name], thanks for being straight with me. If you ever want the Benchmark on ${biz}, just reply. I'll check in around [month, three months from now] and otherwise leave you alone. If anything changes before then, you've got my number. ${me}"`,
           `Set the next action to a quarterly check-in and leave the stage where it is unless they said a clear no, in which case mark it Lost.`,
         ],
         tips: ["Ask for the referral every time; a no with a name is a win.", "Record the reason in the notes: price, timing, already handled, or sceptical. It changes the next pitch.", "Quarterly means quarterly. Don't drift back early."],

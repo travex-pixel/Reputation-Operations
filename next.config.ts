@@ -10,6 +10,10 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  // The benchmark PDF route reads its fonts from disk via process.cwd(); ship them with the function.
+  outputFileTracingIncludes: {
+    "/workspace/benchmarks/pdf": ["./src/fonts/report/**/*.ttf"],
+  },
   turbopack: {
     rules: {
       "*.css": {

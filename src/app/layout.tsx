@@ -6,14 +6,14 @@ import "./globals.css";
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: "Reputrail - Managed reputation for Australian trades and property managers",
+    default: "Reputrail - Reputation Benchmark for Australian trades and property managers",
     template: "%s · Reputrail",
   },
   description: site.description,
   applicationName: site.name,
   keywords: [
-    "reputation management Australia",
-    "reputation management Sydney",
+    "Google review benchmark",
+    "reputation benchmark Australia",
     "property manager review management",
     "Google review response service",
     "review management for tradies",

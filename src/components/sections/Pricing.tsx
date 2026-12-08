@@ -1,85 +1,68 @@
-import { Reveal } from "@/components/Reveal";
-import { ButtonLink } from "@/components/Button";
 import { Section, SectionHeading } from "@/components/Section";
 import { site } from "@/lib/site";
 
-const fmt = (n: number) => `A$${n.toLocaleString("en-AU")}`;
-
 export function Pricing() {
-  const { plans, pilot } = site.pricing;
-  const managedPrice = plans.find((p) => p.id === "managed")?.price ?? 499;
+  const { benchmark, founding, watch, managed } = site.pricing;
+  const five = founding.places === 5 ? "five" : String(founding.places);
+  const later = [
+    {
+      name: watch.name,
+      price: `A$${watch.price} a month`,
+      body: "One check of your own listing each month, reply drafts for new reviews that you approve and post yourself, and a fresh Benchmark twice a year. No lock-in.",
+      need: "We need nothing from you. Public information only.",
+    },
+    {
+      name: managed.name,
+      price: `A$${managed.price} a month`,
+      body: "We write your replies and publish them once you approve each one.",
+      need: "You add us as a manager on your Google Business Profile. Never a password.",
+    },
+  ];
   return (
-    <Section id="pricing" labelledBy="pricing-heading">
-      <SectionHeading
-        id="pricing-heading"
-        title="Straightforward pricing. No lock-in."
-        lede="Month to month, no set-up fee, cancel any time. Prices exclude GST."
-      />
-
-      <ul className="mt-10 grid gap-5 md:mt-14 lg:grid-cols-3">
-        {plans.map((p, i) => {
-          const featured = "featured" in p && p.featured;
-          return (
-            <Reveal
-              as="li"
-              key={p.id}
-              delay={i * 80}
-              className={`flex flex-col rounded-md border bg-ground-raised p-6 md:p-8 ${featured ? "border-accent shadow-lift" : "rule"}`}
-            >
-              <div className="flex items-baseline justify-between gap-4">
-                <h3 className="text-heading text-ink">{p.name}</h3>
-                {featured ? <span className="text-small text-ink-faint">Recommended</span> : null}
-              </div>
-              <p className="mt-5 flex items-baseline gap-1.5">
-                <span className="text-[2.25rem] font-semibold leading-none tracking-[-0.03em] tabular text-ink">{fmt(p.price)}</span>
-                <span className="text-small text-ink-faint">a month</span>
-              </p>
-              <p className="mt-4 text-body text-ink-soft">{p.summary}</p>
-              {featured ? (
-                <p className="mt-2 text-small text-accent">
-                  First three customers: {fmt(pilot.price)} {pilot.period}.
-                </p>
-              ) : null}
-              <ul className="mt-6 grid gap-2.5 border-t rule pt-6 text-small text-ink-soft">
-                {p.includes.map((item) => (
-                  <li key={item} className="flex gap-3">
-                    <svg className="mt-[0.3rem] h-3.5 w-3.5 shrink-0 text-ink-faint" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
-                      <path d="M3 8.5l3.2 3.2L13 5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-6 text-[0.8125rem] text-ink-faint">{p.fit}</p>
-              <div className="mt-auto hidden pt-8 lg:block">
-                <ButtonLink href="/audit" variant={featured ? "primary" : "secondary"} className="w-full">
-                  Get your free reputation audit
-                </ButtonLink>
-              </div>
-            </Reveal>
-          );
-        })}
-      </ul>
-
-      <Reveal className="mt-6 lg:hidden">
-        <ButtonLink href="/audit" size="lg" className="w-full">
-          Get your free reputation audit
-        </ButtonLink>
-        <p className="mt-3 text-center text-small text-ink-faint">The audit comes first.</p>
-      </Reveal>
-
-      <Reveal className="mt-10 rounded-md border rule bg-ground-sunken/70 p-6 md:p-8">
-        <div className="max-w-[36rem]">
-          <h3 className="text-heading text-ink">{pilot.label}</h3>
-          <p className="mt-2 text-body text-ink-soft">
-            Our first three customers get the Managed plan at {fmt(pilot.price)} {pilot.period}. Nothing renews automatically:
-            around day 25 we ask whether you’d like to continue at {fmt(managedPrice)} a month or stop.
+    <Section id="pricing" tone="raised" labelledBy="pricing-heading">
+      <SectionHeading id="pricing-heading" title="One report, one price." />
+      <div className="mt-10 grid gap-x-10 gap-y-4 border-y rule py-8 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.6fr)]">
+        <div>
+          <h3 className="text-heading text-ink">{benchmark.name}</h3>
+          <p className="mt-1.5 text-ink">
+            <span className="text-[2.25rem] font-semibold leading-none tracking-[-0.02em] tabular">A${benchmark.price}</span>{" "}
+            <span className="text-small text-ink-soft">one-off</span>
           </p>
-          {pilot.places > 0 ? (
-            <p className="mt-3 text-small text-ink-faint">{pilot.places === 1 ? "One place left." : `${pilot.places} places left.`} The audit comes first.</p>
+        </div>
+        <div className="max-w-[36rem]">
+          <p className="text-body text-ink">The five-page report and a 15-minute walk-through. We need your business name, suburb and trade, nothing else.</p>
+          {founding.places > 0 ? (
+            <p className="mt-4 border-l-2 border-accent pl-3 text-small text-ink">
+              <span className="font-medium">
+                Our first {five} customers pay A${founding.price}.
+              </span>{" "}
+              You pay up front, and we refund it in full if you tell us the report wasn’t useful. In return we ask for 20 minutes of your honest
+              feedback.
+            </p>
           ) : null}
         </div>
-      </Reveal>
+      </div>
+
+      <details className="faq group border-b rule">
+        <summary className="flex cursor-pointer items-start justify-between gap-6 py-5 text-left text-ink transition-colors duration-200 hover:text-accent">
+          <h3 className="text-body font-medium">After the report: monthly options from A${watch.price}, only if you want them</h3>
+          <svg className="mt-1 h-5 w-5 shrink-0 text-ink-faint transition-transform duration-300 ease-out-expo group-open:rotate-45" viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false">
+            <path d="M10 4v12M4 10h12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+          </svg>
+        </summary>
+        <ul className="grid gap-6 pb-7 pt-1 md:grid-cols-2 md:gap-10">
+          {later.map((r) => (
+            <li key={r.name}>
+              <p className="text-ink">
+                <span className="font-medium">{r.name}</span> <span className="tabular text-small text-ink-soft">{r.price}</span>
+              </p>
+              <p className="mt-1.5 text-small text-ink-soft">{r.body}</p>
+              <p className="mt-1.5 text-small text-ink-faint">{r.need}</p>
+            </li>
+          ))}
+        </ul>
+      </details>
+      <p className="mt-6 text-small text-ink-faint">Prices are in Australian dollars. Invoiced by bank transfer or PayID. We don’t take card details.</p>
     </Section>
   );
 }

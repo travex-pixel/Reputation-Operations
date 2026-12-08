@@ -20,9 +20,9 @@ export function Header() {
             </Link>
           ))}
         </nav>
-        <ButtonLink href="/audit" size="sm" className="h-11 md:h-10">
-          <span className="md:hidden">Free audit</span>
-          <span className="hidden md:inline">Get your free reputation audit</span>
+        <ButtonLink href="/#request" size="sm" className="h-11 md:h-10">
+          <span className="md:hidden">Request</span>
+          <span className="hidden md:inline">Request your Benchmark</span>
         </ButtonLink>
       </div>
     </header>

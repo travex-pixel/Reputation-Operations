@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
-export const alt = "Reputrail - Your reputation. In good hands.";
+export const alt = "Reputrail - See how your Google reviews compare";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -38,11 +38,11 @@ export default async function OpenGraphImage() {
 
       <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
         <div style={{ display: "flex", flexDirection: "column", fontSize: 96, fontWeight: 600, letterSpacing: -4, lineHeight: 1.02 }}>
-          <div>Your reputation.</div>
-          <div>In good hands.</div>
+          <div>See how your</div>
+          <div>reviews compare.</div>
         </div>
         <div style={{ fontSize: 30, color: "#5f5f5f", maxWidth: 900, lineHeight: 1.35 }}>
-          Human-led reputation management for Australian trades, home services and property managers.
+          A five-page report on how your Google reviews compare with the businesses next to you.
         </div>
       </div>
 

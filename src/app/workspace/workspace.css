@@ -286,3 +286,44 @@ textarea.ws-field {
     margin: 14mm;
   }
 }
+
+/* Benchmarks: built for a phone. 44px targets, 16px text in fields (no iOS zoom on focus). */
+.ws-bench .ws-field {
+  min-height: 2.75rem;
+  font-size: 1rem;
+}
+
+.ws-tap {
+  min-height: 2.75rem;
+}
+
+@media (max-width: 767px) {
+  .ws-bench .inline-flex {
+    min-height: 2.75rem;
+  }
+}
+
+.ws-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.ws-check input {
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.05rem;
+  accent-color: var(--accent);
+}
+
+.ws-bench fieldset:disabled .ws-check {
+  cursor: default;
+  opacity: 0.7;
+}

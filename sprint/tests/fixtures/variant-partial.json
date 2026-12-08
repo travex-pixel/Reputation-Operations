@@ -1,0 +1,431 @@
+{
+  "schema": 1,
+  "id": "RB-VARIANT-PARTIAL",
+  "createdAt": "2026-12-07T09:30:00+11:00",
+  "updatedAt": "2026-12-07T09:30:00+11:00",
+  "request": {
+    "businessName": "Harcourt & Vale Plumbing",
+    "suburb": "Inner West, Sydney",
+    "industry": "Plumbing",
+    "receivedAt": "2026-12-07T09:30:00+11:00",
+    "channel": "test",
+    "note": "Illustrative sample"
+  },
+  "operator": "Sample Operator",
+  "searchQuery": "plumber inner west sydney",
+  "searchObservedAt": "2026-12-07T09:30:00+11:00",
+  "businesses": [
+    {
+      "id": "s-sample",
+      "role": "subject",
+      "name": "Harcourt & Vale Plumbing",
+      "suburb": "Inner West",
+      "listingUrl": "https://www.google.com/maps/search/Harcourt%20and%20Vale%20Plumbing%20Inner%20West%20Sydney",
+      "identity": {
+        "confirmed": true,
+        "confirmedBy": "Sample Operator",
+        "confirmedAt": "2026-12-07T09:30:00+11:00",
+        "basis": [
+          "phone number matches the request",
+          "website matches the listing"
+        ]
+      },
+      "google": {
+        "rating": {
+          "value": 4.3,
+          "evidence": {
+            "source": "Google Business Profile (public listing)",
+            "url": "https://www.google.com/maps/search/Harcourt%20and%20Vale%20Plumbing%20Inner%20West%20Sydney",
+            "observedAt": "2026-12-07T09:30:00+11:00",
+            "observer": "Sample Operator",
+            "method": "operator_observed"
+          }
+        },
+        "reviewCount": {
+          "value": 41,
+          "evidence": {
+            "source": "Google Business Profile (public listing)",
+            "url": "https://www.google.com/maps/search/Harcourt%20and%20Vale%20Plumbing%20Inner%20West%20Sydney",
+            "observedAt": "2026-12-07T09:30:00+11:00",
+            "observer": "Sample Operator",
+            "method": "operator_observed"
+          }
+        },
+        "newestReviewAge": {
+          "value": "m6",
+          "evidence": {
+            "source": "Google Business Profile (public listing)",
+            "url": "https://www.google.com/maps/search/Harcourt%20and%20Vale%20Plumbing%20Inner%20West%20Sydney",
+            "observedAt": "2026-12-07T09:30:00+11:00",
+            "observer": "Sample Operator",
+            "method": "operator_observed"
+          }
+        },
+        "tenthReviewAge": {
+          "value": null,
+          "evidence": null,
+          "unavailableReason": "Fewer than ten reviews could be opened"
+        },
+        "recentLow": {
+          "value": null,
+          "evidence": null,
+          "unavailableReason": "Review list would not load"
+        },
+        "recentReplies": {
+          "value": null,
+          "evidence": null,
+          "unavailableReason": "Review list would not load"
+        },
+        "recentLowUnanswered": {
+          "value": null,
+          "evidence": null,
+          "unavailableReason": "Review list would not load"
+        }
+      },
+      "listing": {
+        "websiteLinked": {
+          "value": true,
+          "evidence": {
+            "source": "Google Business Profile (public listing)",
+            "url": "https://www.google.com/maps/search/Harcourt%20and%20Vale%20Plumbing%20Inner%20West%20Sydney",
+            "observedAt": "2026-12-07T09:30:00+11:00",
+            "observer": "Sample Operator",
+            "method": "operator_observed"
+          }
+        },
+        "hoursShown": {
+          "value": true,
+          "evidence": {
+            "source": "Google Business Profile (public listing)",
+            "url": "https://www.google.com/maps/search/Harcourt%20and%20Vale%20Plumbing%20Inner%20West%20Sydney",
+            "observedAt": "2026-12-07T09:30:00+11:00",
+            "observer": "Sample Operator",
+            "method": "operator_observed"
+          }
+        },
+        "claimed": {
+          "value": true,
+          "evidence": {
+            "source": "Google Business Profile (public listing)",
+            "url": "https://www.google.com/maps/search/Harcourt%20and%20Vale%20Plumbing%20Inner%20West%20Sydney",
+            "observedAt": "2026-12-07T09:30:00+11:00",
+            "observer": "Sample Operator",
+            "method": "operator_observed"
+          }
+        }
+      },
+      "otherPlatforms": [],
+      "themes": {
+        "reviewsRead": 0,
+        "praise": [],
+        "complaints": [],
+        "evidence": null
+      }
+    },
+    {
+      "id": "c-1",
+      "role": "competitor",
+      "name": "Bellbird Plumbing Group",
+      "suburb": "Inner West",
+      "listingUrl": "https://www.google.com/maps/search/Bellbird%20Plumbing%20Group%20Inner%20West%20Sydney",
+      "identity": {
+        "confirmed": true,
+        "confirmedBy": "Sample Operator",
+        "confirmedAt": "2026-12-07T09:30:00+11:00",
+        "basis": [
+          "same trade",
+          "serves the same suburbs",
+          "not an advertisement or directory"
+        ]
+      },
+      "selection": {
+        "position": 1,
+        "reason": "Result 1 for the search, after leaving out advertisements"
+      },
+      "google": {
+        "rating": {
+          "value": 4.8,
+          "evidence": {
+            "source": "Google Business Profile (public listing)",
+            "url": "https://www.google.com/maps/search/Bellbird%20Plumbing%20Group%20Inner%20West%20Sydney",
+            "observedAt": "2026-12-07T09:30:00+11:00",
+            "observer": "Sample Operator",
+            "method": "operator_observed"
+          }
+        },
+        "reviewCount": {
+          "value": 212,
+          "evidence": {
+            "source": "Google Business Profile (public listing)",
+            "url": "https://www.google.com/maps/search/Bellbird%20Plumbing%20Group%20Inner%20West%20Sydney",
+            "observedAt": "2026-12-07T09:30:00+11:00",
+            "observer": "Sample Operator",
+            "method": "operator_observed"
+          }
+        },
+        "newestReviewAge": {
+          "value": "w1",
+          "evidence": {
+            "source": "Google Business Profile (public listing)",
+            "url": "https://www.google.com/maps/search/Bellbird%20Plumbing%20Group%20Inner%20West%20Sydney",
+            "observedAt": "2026-12-07T09:30:00+11:00",
+            "observer": "Sample Operator",
+            "method": "operator_observed"
+          }
+        },
+        "tenthReviewAge": {
+          "value": null,
+          "evidence": null,
+          "unavailableReason": "not checked"
+        },
+        "recentLow": {
+          "value": null,
+          "evidence": null,
+          "unavailableReason": "not checked"
+        },
+        "recentReplies": {
+          "value": 9,
+          "evidence": {
+            "source": "Google Business Profile (public listing)",
+            "url": "https://www.google.com/maps/search/Bellbird%20Plumbing%20Group%20Inner%20West%20Sydney",
+            "observedAt": "2026-12-07T09:30:00+11:00",
+            "observer": "Sample Operator",
+            "method": "operator_observed"
+          }
+        },
+        "recentLowUnanswered": {
+          "value": null,
+          "evidence": null,
+          "unavailableReason": "not checked"
+        }
+      }
+    },
+    {
+      "id": "c-2",
+      "role": "competitor",
+      "name": "Tidewater Plumbing & Gas",
+      "suburb": "Inner West",
+      "listingUrl": "https://www.google.com/maps/search/Tidewater%20Plumbing%20%26%20Gas%20Inner%20West%20Sydney",
+      "identity": {
+        "confirmed": true,
+        "confirmedBy": "Sample Operator",
+        "confirmedAt": "2026-12-07T09:30:00+11:00",
+        "basis": [
+          "same trade",
+          "serves the same suburbs",
+          "not an advertisement or directory"
+        ]
+      },
+      "selection": {
+        "position": 2,
+        "reason": "Result 2 for the search, after leaving out advertisements"
+      },
+      "google": {
+        "rating": {
+          "value": 4.6,
+          "evidence": {
+            "source": "Google Business Profile (public listing)",
+            "url": "https://www.google.com/maps/search/Tidewater%20Plumbing%20%26%20Gas%20Inner%20West%20Sydney",
+            "observedAt": "2026-12-07T09:30:00+11:00",
+            "observer": "Sample Operator",
+            "method": "operator_observed"
+          }
+        },
+        "reviewCount": {
+          "value": 97,
+          "evidence": {
+            "source": "Google Business Profile (public listing)",
+            "url": "https://www.google.com/maps/search/Tidewater%20Plumbing%20%26%20Gas%20Inner%20West%20Sydney",
+            "observedAt": "2026-12-07T09:30:00+11:00",
+            "observer": "Sample Operator",
+            "method": "operator_observed"
+          }
+        },
+        "newestReviewAge": {
+          "value": null,
+          "evidence": null,
+          "unavailableReason": "Not shown"
+        },
+        "tenthReviewAge": {
+          "value": null,
+          "evidence": null,
+          "unavailableReason": "not checked"
+        },
+        "recentLow": {
+          "value": null,
+          "evidence": null,
+          "unavailableReason": "not checked"
+        },
+        "recentReplies": {
+          "value": null,
+          "evidence": null,
+          "unavailableReason": "Not shown"
+        },
+        "recentLowUnanswered": {
+          "value": null,
+          "evidence": null,
+          "unavailableReason": "not checked"
+        }
+      }
+    },
+    {
+      "id": "c-3",
+      "role": "competitor",
+      "name": "Ashgrove Drainage & Plumbing",
+      "suburb": "Inner West",
+      "listingUrl": "https://www.google.com/maps/search/Ashgrove%20Drainage%20%26%20Plumbing%20Inner%20West%20Sydney",
+      "identity": {
+        "confirmed": true,
+        "confirmedBy": "Sample Operator",
+        "confirmedAt": "2026-12-07T09:30:00+11:00",
+        "basis": [
+          "same trade",
+          "serves the same suburbs",
+          "not an advertisement or directory"
+        ]
+      },
+      "selection": {
+        "position": 3,
+        "reason": "Result 3 for the search, after leaving out advertisements"
+      },
+      "google": {
+        "rating": {
+          "value": 4.9,
+          "evidence": {
+            "source": "Google Business Profile (public listing)",
+            "url": "https://www.google.com/maps/search/Ashgrove%20Drainage%20%26%20Plumbing%20Inner%20West%20Sydney",
+            "observedAt": "2026-12-07T09:30:00+11:00",
+            "observer": "Sample Operator",
+            "method": "operator_observed"
+          }
+        },
+        "reviewCount": {
+          "value": 318,
+          "evidence": {
+            "source": "Google Business Profile (public listing)",
+            "url": "https://www.google.com/maps/search/Ashgrove%20Drainage%20%26%20Plumbing%20Inner%20West%20Sydney",
+            "observedAt": "2026-12-07T09:30:00+11:00",
+            "observer": "Sample Operator",
+            "method": "operator_observed"
+          }
+        },
+        "newestReviewAge": {
+          "value": "w1",
+          "evidence": {
+            "source": "Google Business Profile (public listing)",
+            "url": "https://www.google.com/maps/search/Ashgrove%20Drainage%20%26%20Plumbing%20Inner%20West%20Sydney",
+            "observedAt": "2026-12-07T09:30:00+11:00",
+            "observer": "Sample Operator",
+            "method": "operator_observed"
+          }
+        },
+        "tenthReviewAge": {
+          "value": null,
+          "evidence": null,
+          "unavailableReason": "not checked"
+        },
+        "recentLow": {
+          "value": null,
+          "evidence": null,
+          "unavailableReason": "not checked"
+        },
+        "recentReplies": {
+          "value": 10,
+          "evidence": {
+            "source": "Google Business Profile (public listing)",
+            "url": "https://www.google.com/maps/search/Ashgrove%20Drainage%20%26%20Plumbing%20Inner%20West%20Sydney",
+            "observedAt": "2026-12-07T09:30:00+11:00",
+            "observer": "Sample Operator",
+            "method": "operator_observed"
+          }
+        },
+        "recentLowUnanswered": {
+          "value": null,
+          "evidence": null,
+          "unavailableReason": "not checked"
+        }
+      }
+    },
+    {
+      "id": "c-4",
+      "role": "competitor",
+      "name": "Corella 24-Hour Plumbing",
+      "suburb": "Inner West",
+      "listingUrl": "https://www.google.com/maps/search/Corella%2024-Hour%20Plumbing%20Inner%20West%20Sydney",
+      "identity": {
+        "confirmed": true,
+        "confirmedBy": "Sample Operator",
+        "confirmedAt": "2026-12-07T09:30:00+11:00",
+        "basis": [
+          "same trade",
+          "serves the same suburbs",
+          "not an advertisement or directory"
+        ]
+      },
+      "selection": {
+        "position": 4,
+        "reason": "Result 4 for the search, after leaving out advertisements"
+      },
+      "google": {
+        "rating": {
+          "value": 4.1,
+          "evidence": {
+            "source": "Google Business Profile (public listing)",
+            "url": "https://www.google.com/maps/search/Corella%2024-Hour%20Plumbing%20Inner%20West%20Sydney",
+            "observedAt": "2026-12-07T09:30:00+11:00",
+            "observer": "Sample Operator",
+            "method": "operator_observed"
+          }
+        },
+        "reviewCount": {
+          "value": 28,
+          "evidence": {
+            "source": "Google Business Profile (public listing)",
+            "url": "https://www.google.com/maps/search/Corella%2024-Hour%20Plumbing%20Inner%20West%20Sydney",
+            "observedAt": "2026-12-07T09:30:00+11:00",
+            "observer": "Sample Operator",
+            "method": "operator_observed"
+          }
+        },
+        "newestReviewAge": {
+          "value": "m6",
+          "evidence": {
+            "source": "Google Business Profile (public listing)",
+            "url": "https://www.google.com/maps/search/Corella%2024-Hour%20Plumbing%20Inner%20West%20Sydney",
+            "observedAt": "2026-12-07T09:30:00+11:00",
+            "observer": "Sample Operator",
+            "method": "operator_observed"
+          }
+        },
+        "tenthReviewAge": {
+          "value": null,
+          "evidence": null,
+          "unavailableReason": "not checked"
+        },
+        "recentLow": {
+          "value": null,
+          "evidence": null,
+          "unavailableReason": "not checked"
+        },
+        "recentReplies": {
+          "value": 0,
+          "evidence": {
+            "source": "Google Business Profile (public listing)",
+            "url": "https://www.google.com/maps/search/Corella%2024-Hour%20Plumbing%20Inner%20West%20Sydney",
+            "observedAt": "2026-12-07T09:30:00+11:00",
+            "observer": "Sample Operator",
+            "method": "operator_observed"
+          }
+        },
+        "recentLowUnanswered": {
+          "value": null,
+          "evidence": null,
+          "unavailableReason": "not checked"
+        }
+      }
+    }
+  ],
+  "acknowledged": [],
+  "status": "draft",
+  "illustrative": true
+}

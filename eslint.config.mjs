@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Vendored design-tool scripts; not our code.
     ".claude/skills/**",
+    // Playwright check scripts run with plain node (CommonJS), outside the app.
+    ".impeccable/review/**",
   ]),
 ]);
 

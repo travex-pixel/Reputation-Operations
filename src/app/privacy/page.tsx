@@ -16,13 +16,13 @@ const sections: { h: string; p: string[] }[] = [
   {
     h: "Who we are",
     p: [
-      `Reputrail (“we”, “us”) is a managed online-reputation service based in ${site.region}, Australia. This policy explains how we handle personal information when you use our website, request an audit, or become a client. It is written to follow the Australian Privacy Principles even where the Privacy Act’s small-business exemption might apply to us.`,
+      `Reputrail (“we”, “us”) is a managed online-reputation service based in ${site.region}, Australia. This policy explains how we handle personal information when you use our website, request a Reputation Benchmark, or become a client. It is written to follow the Australian Privacy Principles even where the Privacy Act’s small-business exemption might apply to us.`,
     ],
   },
   {
     h: "What we collect",
     p: [
-      "From prospective clients: the details you give us on the audit request form (your business name, your name, an email address or mobile number, and a website or listing link if you add one).",
+      "From prospective clients: the details you give us on the request form (your business name, your suburb or area, your trade, and an email address or mobile number).",
       "From clients: business contact details, your preferences for how we respond to reviews, and the authorisation records that let us act on your behalf.",
       "From your customers, only when you ask us to run review requests: a first name and one contact detail (email or mobile) for each customer you nominate, plus the date of the completed job. We do not collect anything else about them.",
       "From public sources: the public text of reviews about your business and your competitors, as published on Google, hipages, Facebook and ProductReview.com.au.",
@@ -32,7 +32,7 @@ const sections: { h: string; p: string[] }[] = [
   {
     h: "How we use it",
     p: [
-      "To prepare your audit and talk to you about it. To monitor, draft and (with your approval) publish responses to reviews. To send review requests to customers you have nominated, each with a working unsubscribe link as the Spam Act 2003 requires. To prepare your monthly report. To run and improve our service.",
+      "To prepare your Reputation Benchmark and talk to you about it. To monitor, draft and (with your approval) publish responses to reviews. To send review requests to customers you have nominated, each with a working unsubscribe link as the Spam Act 2003 requires. To prepare your monthly report. To run and improve our service.",
       "We use AI tools, including the Anthropic Claude API, to help classify reviews and produce first drafts. We remove customer contact details before any text is sent to these tools, and under Anthropic’s commercial terms our inputs are not used to train their models. A person reviews every output before it is used.",
     ],
   },

@@ -1,38 +1,51 @@
+import Link from "next/link";
 import { ButtonLink, TextLink } from "@/components/Button";
-import { ActivityFeed } from "@/components/ActivityFeed";
+import { SamplePage } from "@/components/SamplePage";
+import { site } from "@/lib/site";
+
+const alt =
+  "First page of a sample Reputation Benchmark for a fictional plumber: a 4.3-star Google rating from 41 reviews, fourth of five businesses compared, with three things to look at first.";
 
 export function Hero() {
+  const { benchmark } = site.pricing;
   return (
     <section className="bg-ground" aria-labelledby="hero-heading">
-      <div className="container-x grid gap-12 pb-20 pt-10 md:pt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.92fr)] lg:items-center lg:gap-x-16 lg:pb-28 lg:pt-20">
-        <div className="max-w-[36rem]">
-          <p className="label text-accent">
-            Human-led reputation management<span className="hidden md:inline"> · </span>
-            <span className="block md:inline">Australia-wide</span>
-          </p>
-          <h1 id="hero-heading" className="mt-5 text-display text-ink">
-            Your reputation.
-            <br />
-            In good hands.
+      <div className="container-x grid gap-10 pb-16 pt-8 md:pt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.78fr)] lg:items-center lg:gap-x-16 lg:pb-24 lg:pt-16">
+        <div className="max-w-[37rem]">
+          <h1 id="hero-heading" className="text-[clamp(2.25rem,1.45rem+3.4vw,3.75rem)] font-semibold leading-[1.05] tracking-[-0.032em] text-ink">
+            See how your Google reviews compare with the businesses next to you.
           </h1>
-          <p className="mt-6 max-w-[31rem] text-lede text-ink-soft">
-            We look after your reviews, respond to customers and help resolve complaints before they cost you the next job.
+          <p className="mt-6 max-w-[33rem] text-lede text-ink-soft">
+            The Reputation Benchmark is a five-page report: your rating, reviews and replies beside three to five local competitors, the
+            gaps a customer can see, and what to fix first.
           </p>
-          <p className="mt-4 max-w-[31rem] text-lede text-ink-soft">
-            You stay on the tools. We’ve got your reputation covered.
+          <p className="mt-4 max-w-[33rem] text-body text-ink-soft">
+            It shows what someone sees when they search for your trade in your area, on the day we look.
           </p>
 
           <div className="mt-8 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-6">
-            <ButtonLink href="/audit" size="lg" className="w-full sm:w-auto">
-              Get your free reputation audit
+            <ButtonLink href="/#request" size="lg" className="w-full sm:w-auto">
+              Request your Benchmark
             </ButtonLink>
-            <TextLink href="/#how-it-works">See how it works</TextLink>
+            <TextLink href="/#sample">See the sample report</TextLink>
           </div>
 
-          <p className="mt-8 text-small text-ink-faint">A real person. Your voice. Your approval.</p>
+          <p className="mt-6 max-w-[33rem] text-small text-ink-soft">
+            <span className="tabular font-medium text-ink">A${benchmark.price}</span>, one-off. A person checks every figure. No logins.
+          </p>
         </div>
 
-        <ActivityFeed className="w-full" />
+        <Link href="/#sample" className="group mx-auto block w-full max-w-[26rem] lg:max-w-none" aria-label="See the pages of the sample report">
+          {/* Phones get the top of page one, cropped to its text, so the figures can be read. Wider screens get the whole sheet. */}
+          <SamplePage page="1-top" priority sizes="92vw" alt={alt} className="sm:hidden" />
+          <SamplePage
+            page={1}
+            sizes="(min-width: 64rem) 30rem, 26rem"
+            alt={alt}
+            className="hidden transition-transform duration-300 ease-out-quart group-hover:-translate-y-0.5 sm:block"
+          />
+          <span className="mt-3 block text-center text-[0.8125rem] text-ink-faint">Sample report. The business and its figures are fictional.</span>
+        </Link>
       </div>
     </section>
   );

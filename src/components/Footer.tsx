@@ -11,8 +11,7 @@ export function Footer() {
           <div className="max-w-sm">
             <Wordmark />
             <p className="mt-4 text-small text-ink-soft">
-              Human-led reputation management for trades, home services and property managers across Australia. Based in{" "}
-              {site.region}.
+              Reputation Benchmarks for trades, home services and property managers across Australia. Based in {site.region}.
             </p>
           </div>
           <nav aria-label="Footer" className="grid content-start gap-2 text-small">
@@ -21,8 +20,8 @@ export function Footer() {
                 {item.label}
               </Link>
             ))}
-            <Link href="/audit" className="w-fit py-1 text-ink-soft underline-offset-4 transition-colors hover:text-ink hover:underline">
-              Get your free reputation audit
+            <Link href="/#request" className="w-fit py-1 text-ink-soft underline-offset-4 transition-colors hover:text-ink hover:underline">
+              Request your Benchmark
             </Link>
           </nav>
           <div className="grid content-start gap-2 text-small">

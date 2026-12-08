@@ -42,9 +42,9 @@ export function MobileCta({ heroId = "hero-heading", endId = "cta" }: { heroId?:
       }`}
     >
       <div className="mx-auto flex max-w-xl items-center justify-between gap-4">
-        <p className="hidden text-small text-ink-soft sm:block">One page, yours to keep.</p>
-        <ButtonLink href="/audit" className="w-full sm:w-auto" tabIndex={visible ? 0 : -1}>
-          Get your free reputation audit
+        <p className="hidden text-small text-ink-soft sm:block">Five pages. Checked by a person.</p>
+        <ButtonLink href="/#request" className="w-full sm:w-auto" tabIndex={visible ? 0 : -1}>
+          Request your Benchmark
         </ButtonLink>
       </div>
     </div>
