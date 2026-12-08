@@ -11,7 +11,10 @@ export type RequestFormState = {
 };
 
 const isEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
-const isPhone = (s: string) => /^[\d\s()+-]+$/.test(s) && s.replace(/[^\d]/g, "").length >= 8;
+const isPhone = (s: string) => {
+  const digits = s.replace(/[^\d]/g, "").length;
+  return /^\+?[\d\s()-]+$/.test(s) && digits >= 8 && digits <= 15;
+};
 export const contactType = (s: string) => (isEmail(s) ? "email" : "mobile");
 
 /** The one set of field rules, used by the server action and by the demonstration form in the browser. */

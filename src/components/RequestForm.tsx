@@ -131,8 +131,11 @@ export function RequestForm({ live }: { live: boolean }) {
         // Not connected: check the fields here and hand over to the visitor's own email. Nothing is posted.
         ev.preventDefault();
         const data = new FormData(ev.currentTarget);
-        if (String(data.get("website_url") ?? "")) return;
-        const values = Object.fromEntries(fieldNames.map((n) => [n, String(data.get(n) ?? "").trim().slice(0, FIELD_MAX[n])])) as Record<FieldName, string>;
+        const values = Object.fromEntries(fieldNames.map((n) => [n, String(data.get(n) ?? "").replace(/\s+/g, " ").trim().slice(0, FIELD_MAX[n])])) as Record<FieldName, string>;
+        if (String(data.get("website_url") ?? "")) {
+          setLocalState({ status: "error", message: "We couldn’t take that request from this form. Please email us instead.", values });
+          return;
+        }
         const errors = validateRequest(values);
         if (Object.keys(errors).length) {
           setLocalState({ status: "error", message: "Check the highlighted fields and try again.", errors, values });

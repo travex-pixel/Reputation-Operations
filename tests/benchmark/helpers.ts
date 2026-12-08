@@ -39,6 +39,9 @@ export interface CompVals {
 const pick = <T,>(v: Opt<T>, def: T | null): T | null => (v === undefined ? def : v);
 const metric = <T,>(v: T | null, url: string, at: string): Metric<T> => (v === null ? unavailable<T>("not checked") : observed(v, BY, url, at));
 
+/** Complete, current evidence for review themes: where the reviews were read, when and by whom. */
+export const themeEvidence = (at = AT) => observed(0, BY, "https://www.google.com/maps/search/subject-co", at).evidence;
+
 /** Baseline subject: no gap, no strength, nothing worth a finding. */
 export function subject(v: SubjectVals = {}, extra: Partial<BusinessRecord> = {}): BusinessRecord {
   const url = "https://www.google.com/maps/search/subject-co";

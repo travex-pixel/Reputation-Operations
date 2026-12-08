@@ -41,15 +41,22 @@ function load(): Doc {
   return state;
 }
 
-function write(next: Doc) {
+/** Returns false when the browser refused to store the change (storage full or blocked). */
+function write(next: Doc): boolean {
   state = next;
+  let stored = true;
   try {
     window.localStorage.setItem(KEY, JSON.stringify(next));
   } catch {
-    // Storage full or blocked. The in-memory copy still works for this session.
+    // The in-memory copy still works for this session, but it will not survive a reload.
+    stored = false;
   }
   for (const l of listeners) l();
+  return stored;
 }
+
+/** A case file is a few kilobytes. Anything far larger is not one. */
+export const MAX_CASE_FILE_BYTES = 256 * 1024;
 
 function subscribe(l: () => void) {
   listeners.add(l);
@@ -117,6 +124,7 @@ export const caseStore = {
   },
   /** Validate and store a case from JSON text. Replaces a case with the same id. */
   importJson(text: string): { ok: true; case: BenchmarkCase; replaced: boolean } | { ok: false; error: string } {
+    if (text.length > MAX_CASE_FILE_BYTES) return { ok: false, error: "That file is too large to be a benchmark case." };
     let parsed: unknown;
     try {
       parsed = JSON.parse(text);
@@ -128,7 +136,8 @@ export const caseStore = {
     const doc = load();
     const replaced = doc.cases.some((c) => c.id === res.value.id);
     // Keep the file's own updatedAt so an import is a faithful copy.
-    write({ ...doc, cases: [res.value, ...doc.cases.filter((c) => c.id !== res.value.id)] });
+    const stored = write({ ...doc, cases: [res.value, ...doc.cases.filter((c) => c.id !== res.value.id)] });
+    if (!stored) return { ok: false, error: "This browser could not store the case (storage is full or blocked). Export your other cases and free some space." };
     return { ok: true, case: res.value, replaced };
   },
 };

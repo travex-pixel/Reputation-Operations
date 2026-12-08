@@ -1,3 +1,4 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 
 /**
@@ -18,8 +19,7 @@ export function proxy(request: NextRequest) {
   const passcode = process.env.WORKSPACE_PASSCODE;
   if (!passcode) return NextResponse.next();
 
-  const cookie = request.cookies.get("rt_ws")?.value;
-  if (cookie && cookie === expectedToken(passcode)) return NextResponse.next();
+  if (tokenMatches(request.cookies.get("rt_ws")?.value, passcode)) return NextResponse.next();
 
   const url = request.nextUrl.clone();
   url.pathname = "/workspace/unlock";
@@ -27,14 +27,23 @@ export function proxy(request: NextRequest) {
   return NextResponse.redirect(url);
 }
 
-/** Cheap non-reversible token so the passcode itself is never stored in the cookie. */
+/**
+ * The cookie value: a keyed SHA-256 digest of a fixed label, with the passcode as the key.
+ * The passcode itself is never stored in the cookie, and the value cannot be forged without it.
+ */
 export function expectedToken(passcode: string): string {
-  let h = 2166136261;
-  for (let i = 0; i < passcode.length; i++) {
-    h ^= passcode.charCodeAt(i);
-    h = Math.imul(h, 16777619) >>> 0;
-  }
-  return `v1.${h.toString(16)}.${passcode.length}`;
+  return `v2.${createHmac("sha256", passcode).update("reputrail-workspace").digest("hex")}`;
+}
+
+/** Compares in constant time, so the response time says nothing about how much of a guess was right. */
+export function safeEqual(a: string, b: string): boolean {
+  const x = createHmac("sha256", "compare").update(a).digest();
+  const y = createHmac("sha256", "compare").update(b).digest();
+  return timingSafeEqual(x, y);
+}
+
+export function tokenMatches(cookie: string | undefined, passcode: string): boolean {
+  return typeof cookie === "string" && cookie.length > 0 && safeEqual(cookie, expectedToken(passcode));
 }
 
 export const config = {

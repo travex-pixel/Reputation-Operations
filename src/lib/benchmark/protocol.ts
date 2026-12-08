@@ -1,4 +1,4 @@
-import { AGE_BANDS, type AgeBand, type BenchmarkCase, type BusinessRecord, type Evidence, type Metric, type MetricStatus } from "./types";
+import { AGE_BANDS, type AgeBand, type BenchmarkCase, type BusinessRecord, type Evidence, type Metric, type MetricStatus, type Themes } from "./types";
 
 /**
  * The verification protocol: what must be checked, how fresh it must be,
@@ -20,6 +20,10 @@ export const PROTOCOL = {
   volumeShare: 0.5,
   /** Minimum reviews read before complaint themes are reported. */
   minReviewsForThemes: 5,
+  /** The most reviews one person is taken to have read in full for one report. */
+  maxReviewsRead: 100,
+  /** A review count above this is treated as a typing mistake. */
+  maxReviewCount: 500_000,
   googleSource: "Google Business Profile (public listing)",
 } as const;
 
@@ -36,15 +40,49 @@ export function ageInDays(observedIso: string, asOf: string): number {
 export const CLOCK_SKEW_DAYS = 10 / 1440;
 export const isFutureDated = (observedIso: string, asOf: string) => !(ageInDays(observedIso, asOf) >= -CLOCK_SKEW_DAYS);
 
-/** Status is derived, never stored, so it cannot drift from the evidence. */
-export function statusOf<T>(m: Metric<T> | undefined, asOf: string): MetricStatus {
-  if (!m || m.value === null || m.value === undefined) return "unavailable";
-  if (!m.evidence || !m.evidence.url || !m.evidence.observedAt || !m.evidence.observer) return "indicative";
-  if (!VERIFYING.includes(m.evidence.method)) return "indicative";
-  const age = ageInDays(m.evidence.observedAt, asOf);
+/** True for a web address a reader can safely open: https only. */
+export function isHttpsUrl(s: unknown): boolean {
+  if (typeof s !== "string") return false;
+  try {
+    const u = new URL(s.trim());
+    return u.protocol === "https:" && u.hostname.includes(".");
+  } catch {
+    return false;
+  }
+}
+
+/** Evidence is complete when it names a source, a person, a time and an https address. Blank or whitespace does not count. */
+export function evidenceComplete(ev: Evidence | null | undefined): ev is Evidence {
+  if (!ev) return false;
+  const text = (s: unknown) => typeof s === "string" && s.trim().length > 0;
+  return text(ev.source) && text(ev.observer) && text(ev.observedAt) && isHttpsUrl(ev.url);
+}
+
+/** The status of a piece of evidence on its own: complete, by an accepted method, dated and fresh. */
+function evidenceStatus(ev: Evidence | null | undefined, asOf: string): Exclude<MetricStatus, "unavailable"> {
+  if (!evidenceComplete(ev)) return "indicative";
+  if (!VERIFYING.includes(ev.method)) return "indicative";
+  const age = ageInDays(ev.observedAt, asOf);
   if (!Number.isFinite(age) || age < -CLOCK_SKEW_DAYS) return "indicative"; // unreadable or future date: never trusted
   if (age > PROTOCOL.freshDays) return "stale";
   return "verified";
+}
+
+/** Status is derived, never stored, so it cannot drift from the evidence. */
+export function statusOf<T>(m: Metric<T> | undefined, asOf: string): MetricStatus {
+  if (!m || m.value === null || m.value === undefined) return "unavailable";
+  return evidenceStatus(m.evidence, asOf);
+}
+
+/**
+ * The operator's review notes, or null. They are reported only when they carry the same
+ * standard of evidence as a figure, and a believable count of reviews read.
+ */
+export function verifiedThemes(t: Themes | undefined, asOf: string): Themes | null {
+  if (!t) return null;
+  if (!Number.isInteger(t.reviewsRead) || t.reviewsRead < PROTOCOL.minReviewsForThemes || t.reviewsRead > PROTOCOL.maxReviewsRead) return null;
+  if (evidenceStatus(t.evidence, asOf) !== "verified") return null;
+  return t;
 }
 
 export const isVerified = <T,>(m: Metric<T> | undefined, asOf: string) => statusOf(m, asOf) === "verified";

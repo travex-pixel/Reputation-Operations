@@ -371,7 +371,9 @@ test("warnings: no selection reason, too many competitors, tiny review count, fe
   biz(c, "c-2").google.reviewCount = observed(4, BY, biz(c, "c-2").listingUrl, AT);
   biz(c, "s-1").themes = { reviewsRead: 3, praise: [], complaints: ["Late"], evidence: null };
   const flags = runChecks(c, ASOF);
-  for (const id of ["c-1.selection", "competitors.max", "c-2.count.small", "s-1.themes.few"]) assert.equal(find(flags, id)?.severity, "warn", id);
+  for (const id of ["c-1.selection", "c-2.count.small", "s-1.themes.few"]) assert.equal(find(flags, id)?.severity, "warn", id);
+  // More competitors than the report holds is no longer a warning to wave through: it would run past five pages.
+  assert.equal(find(flags, "competitors.max")?.severity, "block");
   assert.equal(readiness(c, ASOF).canIssue, false);
 });
 
@@ -428,15 +430,26 @@ test("operator note with a figure not in the verified data blocks issue; it cann
   const c = makeCase({ extra: { operatorNote: "They have done 250 jobs this year." } });
   const f = find(runChecks(c, ASOF), "note.numbers");
   assert.equal(f?.severity, "block");
-  assert.match(f!.message, /250/);
+  assert.match(f!.message, /figure or a percentage/);
   assert.equal(readiness(c, ASOF).canIssue, false);
   c.acknowledged = ["note.numbers"];
   assert.equal(readiness(c, ASOF).canIssue, false);
 });
 
-test("operator note quoting only recorded figures raises no flag", () => {
-  const c = makeCase({ extra: { operatorNote: "Rated 4.7 from 100 reviews." } });
-  assert.equal(find(runChecks(c, ASOF), "note.numbers"), undefined);
+test("operator note may not carry any figure, even one that is in the verified data", () => {
+  // A verified token can be reused for a different claim ("41" inside "41,212"), so the note carries no figures at all.
+  for (const note of ["Rated 4.7 from 100 reviews.", "97% of customers recommend them.", "They hold 41,212 reviews.", "Rated ４.７ on Google."]) {
+    const c = makeCase({ extra: { operatorNote: note } });
+    assert.equal(find(runChecks(c, ASOF), "note.numbers")?.severity, "block", note);
+  }
+  const plain = makeCase({ extra: { operatorNote: "The owner replies quickly and the recent reviews are warm." } });
+  assert.equal(readiness(plain, ASOF).canIssue, true);
+});
+
+test("operator note with a quantity in words needs the operator to confirm it", () => {
+  const c = makeCase({ extra: { operatorNote: "Your real rating is four point nine from two thousand reviews." } });
+  assert.equal(find(runChecks(c, ASOF), "note.quantities")?.severity, "warn");
+  assert.equal(readiness(c, ASOF).canIssue, false);
 });
 
 test("operator note may only cite VERIFIED figures, not stale or unverified ones", () => {

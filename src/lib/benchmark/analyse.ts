@@ -1,4 +1,4 @@
-import { PROTOCOL, ageBand, verified } from "./protocol";
+import { PROTOCOL, ageBand, verified, verifiedThemes } from "./protocol";
 import type { BenchmarkCase, BusinessRecord } from "./types";
 
 export interface Row {
@@ -91,14 +91,21 @@ export function analyse(c: BenchmarkCase, asOf: string): Analysis {
   const sCount = rows[0].reviewCount;
   const cRatings = comps.map((b) => v<number>(b, "rating")!).filter((x) => x !== null);
   const cCounts = comps.map((b) => v<number>(b, "reviewCount")!).filter((x) => x !== null);
-  const ratingMedian = median(cRatings);
+  /** The exact middle rating. Used only to decide whether a gap exists. */
+  const exactMedian = median(cRatings);
+  /** The middle rating as printed, one decimal. Every sentence and the chart use this one value. */
+  const ratingMedian = exactMedian === null ? null : round1(exactMedian);
   const countMedian = median(cCounts);
   const rank = (mine: number | null, others: number[]) => (mine === null ? null : 1 + others.filter((o) => o > mine).length);
   const ratingRank = rank(sRating, cRatings);
   const countRank = rank(sCount, cCounts);
   const groupSize = rows.length;
   // The gap is taken from the median as it is printed, so the two can never disagree.
-  const ratingGap = sRating !== null && ratingMedian !== null ? round1(sRating - round1(ratingMedian)) : null;
+  const ratingGap = sRating !== null && ratingMedian !== null ? round1(sRating - ratingMedian) : null;
+  // Whether there is a gap at all is decided on the exact median, in twentieths of a star, so that
+  // rounding the median up for display can never create a gap the figures do not support.
+  const exactShortfall20 = sRating !== null && exactMedian !== null ? Math.round(exactMedian * 20) - Math.round(sRating * 20) : null;
+  const hasRatingGap = exactShortfall20 !== null && exactShortfall20 >= Math.round(PROTOCOL.ratingGap * 20);
   const volumeShare = sCount !== null && countMedian ? sCount / countMedian : null;
 
   const opps: Opportunity[] = [];
@@ -108,7 +115,7 @@ export function analyse(c: BenchmarkCase, asOf: string): Analysis {
   const replies = v<number>(subject, "recentReplies");
   const newest = ageBand(v(subject, "newestReviewAge"));
   const tenth = ageBand(v(subject, "tenthReviewAge"));
-  const themes = subject.themes && subject.themes.reviewsRead >= PROTOCOL.minReviewsForThemes ? subject.themes : null;
+  const themes = verifiedThemes(subject.themes, asOf);
   const compReplies = comps.map((b) => v<number>(b, "recentReplies")).filter((x): x is number => x !== null);
   const compReplyMedian = compReplies.length >= 2 ? median(compReplies) : null;
   const compNewest = comps.map((b) => ageBand(v(b, "newestReviewAge"))).filter((x): x is NonNullable<typeof x> => x !== null);
@@ -133,7 +140,7 @@ export function analyse(c: BenchmarkCase, asOf: string): Analysis {
       action: themes?.complaints.length ? "Fix the cause before the reviews: agree one change to how that part of the job is handled, then answer the reviews." : "Read the low reviews together, find what they have in common, and change one thing in how the job is run.",
     });
   }
-  if (ratingGap !== null && ratingMedian !== null && sRating !== null && ratingGap <= -PROTOCOL.ratingGap) {
+  if (hasRatingGap && ratingGap !== null && ratingMedian !== null && sRating !== null) {
     opps.push({
       id: "rating_gap", kind: "gap", priority: 85, effort: "Ongoing", when: "Ongoing", refs: ["subject.google.rating", "competitors.google.rating"],
       title: `Your rating sits ${Math.abs(ratingGap).toFixed(1)} below the group`,
@@ -225,7 +232,7 @@ export function analyse(c: BenchmarkCase, asOf: string): Analysis {
   notAssessed.push("Reviews on platforms not listed on the last page were not checked.");
   notAssessed.push("Whether any of this affects enquiries or revenue. Public data cannot show that.");
 
-  return { subject, rows, comparators: comps.length, ratingMedian: ratingMedian === null ? null : round1(ratingMedian), countMedian, repliesMedian: compReplyMedian, ratingRank, countRank, groupSize, ratingGap, volumeShare, opportunities: opps, notAssessed };
+  return { subject, rows, comparators: comps.length, ratingMedian, countMedian, repliesMedian: compReplyMedian, ratingRank, countRank, groupSize, ratingGap, volumeShare, opportunities: opps, notAssessed };
 }
 
 /** A recommendation is one action. Several findings can lead to the same action, so they are grouped. */

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { newCase } from "@/lib/benchmark/builders";
-import { caseStore, useBenchmarkCases, useBenchmarksHydrated, useLastOperator } from "@/lib/benchmark/caseStore";
+import { MAX_CASE_FILE_BYTES, caseStore, useBenchmarkCases, useBenchmarksHydrated, useLastOperator } from "@/lib/benchmark/caseStore";
 import sample from "../../../../data/benchmark/sample-illustrative.json";
 import { Card, Empty, PageHeader, WsButton } from "../ui";
 import { CaseStatusChip, fmtWhen, outstanding } from "./shared";
@@ -66,7 +66,9 @@ export function BenchmarkList() {
               onChange={async (e) => {
                 const f = e.target.files?.[0];
                 e.target.value = "";
-                if (f) importText(await f.text());
+                if (!f) return;
+                if (f.size > MAX_CASE_FILE_BYTES) return setMessage({ tone: "error", text: "That file is too large to be a benchmark case." });
+                importText(await f.text());
               }}
             />
           </>

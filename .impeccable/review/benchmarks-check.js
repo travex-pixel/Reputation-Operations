@@ -230,9 +230,9 @@ async function run(vpName, viewport) {
   const blocksNow = await page.getByText("Must be fixed before issuing").count();
   check(vpName, "check: no blocking flags once figures are recorded", blocksNow === 0);
   await page.fill("#op-note", "Your rating of 4.2 sits below most of the group, and 99 calls a week is our guess.");
-  const strayWarn = await page.getByText(/not in the verified data: 99/).count();
-  check(vpName, "check: stray figure in operator note is flagged", strayWarn === 1);
-  await page.fill("#op-note", "Your rating of 4.2 sits below most of the group.");
+  const strayWarn = await page.getByText(/Your note contains a figure or a percentage/).count();
+  check(vpName, "check: any figure in the operator note blocks issue", strayWarn === 1);
+  await page.fill("#op-note", "Your rating sits below most of the group, and the recent reviews read warmly.");
   const ackBoxes = page.locator("label.ws-check:has-text('I have checked this') input");
   const nAck = await ackBoxes.count();
   for (let i = 0; i < nAck; i++) await ackBoxes.nth(i).check();

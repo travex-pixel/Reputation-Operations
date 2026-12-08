@@ -25,7 +25,7 @@ test("verifyReport catches invented figures in findings, recommendations, becaus
   rep.recommendations[1].because.push("a made-up 88 point gap");
   rep.opportunitiesNote = "We found 77 gaps.";
   const figs = verifyReport(rep).map((b) => b.figure).sort();
-  assert.deepEqual(figs, ["123", "37", "4.99", "77", "88"].sort());
+  assert.deepEqual(figs, ["123", "37%", "4.99", "77", "88"].sort()); // a percentage is read whole
 });
 
 test("verifyReport allows figures that are verified evidence (rating, count, medians, rank positions)", () => {
@@ -47,7 +47,7 @@ test("an invented figure in operatorNote blocks issue and cannot be acknowledged
   c.operatorNote = "They told me they get 500 enquiries a month and rank 1st on Google.";
   const f = find(runChecks(c, ASOF), "note.numbers");
   assert.equal(f?.severity, "block");
-  assert.match(f!.message, /500/);
+  assert.match(f!.message, /figure or a percentage/);
   assert.equal(readiness(c, ASOF).canIssue, false);
   const rep = buildReport(c, ASOF);
   assert.equal(rep.operatorNote, c.operatorNote);

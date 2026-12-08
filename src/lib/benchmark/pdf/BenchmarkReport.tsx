@@ -71,6 +71,12 @@ const Shell = ({ r, children }: { r: ReportModel; children: ReactNode }) => (
     <Header r={r} />
     {children}
     <Footer r={r} />
+    {/* A draft is marked across the page itself, not only in the footer, so a crop or a forward cannot pass as final. */}
+    {r.draft ? (
+      <Text fixed style={{ position: "absolute", top: 330, left: 0, right: 0, textAlign: "center", fontFamily: SANS, fontWeight: 600, fontSize: 104, letterSpacing: 10, color: C.caution, opacity: 0.13, transform: "rotate(-32deg)" }}>
+        DRAFT
+      </Text>
+    ) : null}
     {/* Page numbers: a direct, fixed child of the page, placed from the top. react-pdf drops
         dynamic text that is placed from the bottom when a line height is set. */}
     <Text style={[s.foot, { position: "absolute", top: 805, left: 52, right: 52, textAlign: "right" }]} fixed render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`} />
@@ -179,10 +185,13 @@ const Key = ({ low, replied, text }: { low: boolean; replied: boolean; text: str
 );
 
 function RecentStrip({ recent }: { recent: NonNullable<ReportModel["recent"]> }) {
-  const w = recent.window;
-  const low = recent.low ?? 0;
-  const lowUn = recent.lowUnanswered ?? 0;
-  const replies = recent.replies ?? 0;
+  // The model only offers the strip when the three counts are whole numbers inside the window.
+  // They are clamped again here so that nothing can make this component draw more than `w` squares.
+  const w = Math.max(0, Math.min(10, Math.trunc(recent.window) || 0));
+  const within = (x: number | null) => Math.max(0, Math.min(w, Math.trunc(x ?? 0) || 0));
+  const low = within(recent.low);
+  const lowUn = Math.min(low, within(recent.lowUnanswered));
+  const replies = within(recent.replies);
   const lowAnswered = Math.max(0, low - lowUn);
   const otherReplied = Math.max(0, replies - lowAnswered);
   const otherSilent = Math.max(0, w - low - otherReplied);
@@ -248,7 +257,7 @@ export function BenchmarkReport({ r }: { r: ReportModel }) {
   };
 
   return (
-    <Document title={`Reputation Benchmark: ${r.preparedFor}`} author="Reputrail" subject={`${r.industry}, ${r.area}`} creator="Reputrail benchmark engine">
+    <Document title={`${r.draft ? "DRAFT, not for release. " : ""}Reputation Benchmark: ${r.preparedFor}`} author="Reputrail" subject={`${r.industry}, ${r.area}`} creator="Reputrail benchmark engine">
       {/* 1. The answer */}
       <Shell r={r}>
         <View style={{ marginTop: 34 }}>
@@ -301,7 +310,7 @@ export function BenchmarkReport({ r }: { r: ReportModel }) {
         ) : null}
 
         <Text style={[s.small, { marginTop: 22, maxWidth: 430 }]}>
-          Every figure in this report was read from a public listing by a person. Sources and dates are on the last page.{hasNa || matrixHasNa ? " Where something could not be verified it is shown as “n/a”, never as zero or an estimate." : ""}
+          {r.draft ? "This is a draft. Some figures are not yet verified." : "Every figure in this report was read from a public listing by a person."} Sources and dates are on the last page.{hasNa || matrixHasNa ? " Where something could not be verified it is shown as “n/a”, never as zero or an estimate." : ""}
         </Text>
       </Shell>
 
@@ -479,7 +488,7 @@ export function BenchmarkReport({ r }: { r: ReportModel }) {
             <View key={m.business} style={{ flexDirection: "row", paddingVertical: 2 }} wrap={false}>
               <Text style={{ width: 16, fontSize: 8, color: C.faint }}>{n + 1}</Text>
               <Text style={{ flex: 1, fontSize: 8, color: C.soft }}>
-                {m.url ? (
+                {/^https:\/\//i.test(m.url) ? (
                   <Link src={m.url} style={{ color: C.accent, textDecoration: "none" }}>
                     {m.url.replace(/^https?:\/\/(www\.)?/, "").length > 64 ? `${m.url.replace(/^https?:\/\/(www\.)?/, "").slice(0, 62)}...` : m.url.replace(/^https?:\/\/(www\.)?/, "")}
                   </Link>

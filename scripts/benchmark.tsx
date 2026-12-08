@@ -12,12 +12,41 @@ import { buildReport, verifyReport } from "../src/lib/benchmark/report";
 import { renderBenchmarkPdf } from "../src/lib/benchmark/pdf/render";
 import type { BenchmarkCase } from "../src/lib/benchmark/types";
 
-const [cmd, file, out] = process.argv.slice(2);
-const flag = (name: string) => process.argv.includes(name);
-const opt = (name: string) => { const i = process.argv.indexOf(name); return i > -1 ? process.argv[i + 1] : undefined; };
-if (!cmd || !file) { console.error("usage: benchmark.tsx check|worksheet|pdf <case.json> [out.pdf]"); process.exit(2); }
-const c = JSON.parse(readFileSync(file, "utf8")) as BenchmarkCase;
-const asOf = opt("--as-of") ?? new Date().toISOString();
+import { parseBenchmarkCase } from "../src/lib/benchmark/validate";
+
+const USAGE = "usage: benchmark.tsx check|worksheet|pdf <case.json> [out.pdf] [--allow-draft] [--as-of ISO]";
+const stop = (message: string, code = 2): never => {
+  console.error(message);
+  process.exit(code);
+};
+// Positional arguments are the ones that are not options, so "--allow-draft" can never be taken for a file name.
+const argv = process.argv.slice(2);
+const positional: string[] = [];
+for (let i = 0; i < argv.length; i++) {
+  if (argv[i] === "--as-of") i++;
+  else if (!argv[i].startsWith("--")) positional.push(argv[i]);
+}
+const [cmd, file, out] = positional;
+const flag = (name: string) => argv.includes(name);
+const opt = (name: string) => { const i = argv.indexOf(name); return i > -1 ? argv[i + 1] : undefined; };
+if (!cmd || !file || !["check", "worksheet", "pdf"].includes(cmd)) stop(USAGE);
+
+let raw: unknown;
+try {
+  raw = JSON.parse(readFileSync(file, "utf8"));
+} catch (e) {
+  stop(`Cannot read ${file}: ${e instanceof Error ? e.message : "not valid JSON"}`);
+}
+// The same shape check the workspace and the PDF route use. A text value where a number belongs stops here.
+const parsed = parseBenchmarkCase(raw);
+if (!parsed.ok) stop(`Not a valid benchmark case: ${parsed.error}.`);
+const c: BenchmarkCase = (parsed as { ok: true; value: BenchmarkCase }).value;
+const pinned = opt("--as-of");
+if (pinned !== undefined && Number.isNaN(new Date(pinned).getTime())) stop("--as-of must be a date, for example 2026-12-08T10:00:00+11:00");
+const asOf = pinned ?? new Date().toISOString();
+// A pinned date exists to rebuild the fictional sample and to test. For a real case it could pass old figures off as
+// current, so a real case built with a pinned date is always marked as a draft.
+const pinnedReal = pinned !== undefined && !c.illustrative;
 
 async function main() {
   const ready = readiness(c, asOf);
@@ -38,12 +67,14 @@ async function main() {
     console.log(`\nEstimated manual time remaining: about ${outstandingMinutes(c, asOf)} minutes (an estimate, not yet timed on live listings).`);
   }
   if (cmd === "pdf") {
-    if (!out) { console.error("pdf needs an output path"); process.exit(2); }
+    if (!out) stop("pdf needs an output path");
     if (!ready.canIssue && !flag("--allow-draft")) { console.error("Refusing to issue: resolve the flags above, or pass --allow-draft for a watermarked draft."); process.exit(1); }
-    const report = buildReport(c, asOf);
+    const built = buildReport(c, asOf);
+    const report = pinnedReal ? { ...built, draft: true } : built;
+    if (pinnedReal) console.log("--as-of was given for a real case, so this PDF is marked as a draft. Leave --as-of out to issue it.");
     const stray = verifyReport(report);
     if (stray.length) { console.error("Refusing to issue: figures in the text are not in the verified evidence:", stray); process.exit(1); }
-    writeFileSync(out, await renderBenchmarkPdf(report));
+    writeFileSync(out!, await renderBenchmarkPdf(report));
     console.log(`wrote ${out} (${report.draft ? "DRAFT" : "final"}), ${report.evidence.length} evidence rows, ${report.opportunities.length} opportunities`);
   }
 }

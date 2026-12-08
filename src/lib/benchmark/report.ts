@@ -1,7 +1,7 @@
 import { analyse, fmtHalf, ordinal, recommend, type Analysis, type Opportunity, type Recommendation, type Row } from "./analyse";
 import { readiness } from "./checks";
-import { AGE_BANDS } from "./types";
-import { PROTOCOL, statusOf } from "./protocol";
+import { AGE_BANDS, GOOGLE_KEYS, LISTING_KEYS } from "./types";
+import { PROTOCOL, isHttpsUrl, statusOf, verifiedThemes } from "./protocol";
 import type { BenchmarkCase, BusinessRecord, Evidence, Flag, Metric, MetricStatus } from "./types";
 
 export interface EvidenceRow {
@@ -105,7 +105,8 @@ function evidenceRows(c: BenchmarkCase, asOf: string): EvidenceRow[] {
       business: b.name,
       isSubject: b.role === "subject",
       metric: label,
-      value: m.value === null ? `Not available${m.unavailableReason ? ` (${m.unavailableReason})` : ""}` : fmtValue(key, m.value),
+      // The operator's reason for a blank stays in the case file. It is free text, so it is not printed.
+      value: m.value === null ? "Not available" : fmtValue(key, m.value),
       status: statusOf(m, asOf),
       source: ev?.source ?? "",
       observed: ev?.observedAt ? fmtDate(ev.observedAt) : "",
@@ -115,10 +116,11 @@ function evidenceRows(c: BenchmarkCase, asOf: string): EvidenceRow[] {
   };
   const ordered = [...c.businesses].sort((a, b) => (a.role === b.role ? 0 : a.role === "subject" ? -1 : 1));
   for (const b of ordered) {
-    const keys = b.role === "subject" ? Object.keys(b.google) : ["rating", "reviewCount", "newestReviewAge", "recentReplies"];
-    for (const k of keys) push(b, METRIC_LABEL[k] ?? k, k, b.google[k as keyof BusinessRecord["google"]] as Metric<unknown>);
+    // Fixed key lists only: a key the system does not know is never read, labelled or printed.
+    const keys: readonly string[] = b.role === "subject" ? GOOGLE_KEYS : ["rating", "reviewCount", "newestReviewAge", "recentReplies"];
+    for (const k of keys) push(b, METRIC_LABEL[k], k, b.google[k as keyof BusinessRecord["google"]] as Metric<unknown>);
     if (b.role === "subject") {
-      if (b.listing) for (const [k, m] of Object.entries(b.listing)) if ((m as Metric<unknown>).value !== null) push(b, METRIC_LABEL[k] ?? k, k, m as Metric<unknown>);
+      if (b.listing) for (const k of LISTING_KEYS) if (b.listing[k] && b.listing[k].value !== null) push(b, METRIC_LABEL[k], k, b.listing[k] as Metric<unknown>);
       (b.otherPlatforms ?? []).forEach((o) => {
         push(b, `${o.platform} rating`, "rating", o.rating as Metric<unknown>);
         push(b, `${o.platform} review count`, "reviewCount", o.reviewCount as Metric<unknown>);
@@ -146,7 +148,7 @@ function matrixRows(c: BenchmarkCase, asOf: string): MatrixRow[] {
     const first = dates[0] ? fmtShort(dates[0]) : "";
     const last = dates.length ? fmtShort(dates[dates.length - 1]) : "";
     const lastIso = dates[dates.length - 1];
-    return { business: b.name, isSubject: b.role === "subject", cells, recorded: !last ? "Not recorded" : first === last ? last : `${first} to ${last}`, recordedAt: lastIso ? fmtDateTime(lastIso) : "Not recorded", observer: [...observers].join(", "), url: b.listingUrl };
+    return { business: b.name, isSubject: b.role === "subject", cells, recorded: !last ? "Not recorded" : first === last ? last : `${first} to ${last}`, recordedAt: lastIso ? fmtDateTime(lastIso) : "Not recorded", observer: [...observers].join(", "), url: isHttpsUrl(b.listingUrl) ? b.listingUrl.trim() : "" };
   });
 }
 
@@ -186,7 +188,14 @@ export function buildReport(c: BenchmarkCase, asOf: string): ReportModel {
   const top = (gaps.length >= 3 ? gaps : [...gaps, ...a.opportunities.filter((o) => o.kind === "strength")]).slice(0, 3);
   const g = a.subject.google;
   const val = <T,>(m: Metric<T>) => (statusOf(m, asOf) === "verified" ? m.value : null);
-  const themes = a.subject.themes && a.subject.themes.reviewsRead >= PROTOCOL.minReviewsForThemes ? a.subject.themes : null;
+  const themes = verifiedThemes(a.subject.themes, asOf);
+  // The strip is drawn from three counts. Each must be verified and a whole number inside the window, and they must agree.
+  const w = PROTOCOL.recentWindow;
+  const inWindow = (x: unknown): x is number => typeof x === "number" && Number.isInteger(x) && x >= 0 && x <= w;
+  const rl = val(g.recentLow);
+  const rr = val(g.recentReplies);
+  const ru = val(g.recentLowUnanswered);
+  const recentOk = inWindow(rl) && inWindow(rr) && inWindow(ru) && ru <= rl && rr >= rl - ru;
 
   return {
     id: c.id,
@@ -217,7 +226,7 @@ export function buildReport(c: BenchmarkCase, asOf: string): ReportModel {
     recommendations: recommend(a.opportunities).slice(0, 5),
     findings: a.opportunities,
     // The strip needs all three counts. With any one missing it is left out, never drawn with zeros.
-    recent: val(g.recentLow) !== null && val(g.recentReplies) !== null && val(g.recentLowUnanswered) !== null ? { low: val(g.recentLow), lowUnanswered: val(g.recentLowUnanswered), replies: val(g.recentReplies), window: PROTOCOL.recentWindow } : null,
+    recent: recentOk ? { low: rl, lowUnanswered: ru, replies: rr, window: w } : null,
     themes: themes ? { reviewsRead: themes.reviewsRead, praise: themes.praise, complaints: themes.complaints } : null,
     otherPlatforms: (a.subject.otherPlatforms ?? []).filter((o) => statusOf(o.rating, asOf) === "verified").map((o) => ({ platform: o.platform, rating: o.rating.value!.toFixed(1), reviews: o.reviewCount.value === null ? "n/a" : String(o.reviewCount.value) })),
     notAssessed: mergeUnverified(a.notAssessed),
@@ -249,18 +258,30 @@ export function verifyReport(r: ReportModel): { sentence: string; figure: string
   allowed.add(String(n - 1));
   if (r.themes) allowed.add(String(r.themes.reviewsRead));
   if (r.rows[0].rating !== null && r.ratingMedian !== null) allowed.add(Math.abs(Math.round((r.rows[0].rating - r.ratingMedian) * 10) / 10).toFixed(1));
-  const derivedOk = (t: string) => allowed.has(t);
   const bad: { sentence: string; figure: string }[] = [];
-  const prose = [r.operatorNote, ...r.summary, ...r.findings.flatMap((o) => [o.title, o.finding, o.why, o.action]), ...r.recommendations.flatMap((x) => [x.title, x.detail, ...x.because]), r.opportunitiesNote];
-  for (const sentence of prose) {
+
+  // Free text typed by the operator is printed as written, so it may not carry a numeral or a percentage at all.
+  const numeral = /[\p{N}%][\p{N}.,%]*/gu;
+  for (const text of [r.operatorNote, r.verifiedBy, ...(r.themes ? [...r.themes.praise, ...r.themes.complaints] : [])]) {
+    for (const m of text.normalize("NFKC").match(numeral) ?? []) bad.push({ sentence: text, figure: m });
+  }
+
+  // Generated prose. Names are taken out first: "Corella 24-Hour Plumbing" is a name, not a claim.
+  const names = [...r.matrix.map((m) => m.business), ...r.otherPlatforms.map((o) => o.platform)].filter((x) => x.trim()).sort((x, y) => y.length - x.length);
+  const prose = [...r.summary, ...r.findings.flatMap((o) => [o.title, o.finding, o.why, o.action, o.because ?? ""]), ...r.recommendations.flatMap((x) => [x.title, x.detail, ...x.because]), r.opportunitiesNote];
+  const ordinalRe = /\b\d+(?:st|nd|rd|th)\b/g;
+  for (const raw of prose) {
+    let sentence = raw.normalize("NFKC");
+    for (const name of names) sentence = sentence.split(name.normalize("NFKC")).join(" ");
     // Ordinals are only legitimate for a position within the group compared.
-    for (const m of sentence.match(/\b\d+(?:st|nd|rd|th)\b/g) ?? []) {
+    for (const m of sentence.match(ordinalRe) ?? []) {
       const k = parseInt(m, 10);
       if (m === "10th" || (k >= 1 && k <= n && ordinal(k) === m)) continue;
-      bad.push({ sentence, figure: m });
+      bad.push({ sentence: raw, figure: m });
     }
-    const cleaned = sentence.replace(/\b\d+(?:st|nd|rd|th)\b/g, "").replace(/3 stars/g, "");
-    for (const t of cleaned.match(/\d+(?:\.\d+)?/g) ?? []) if (!derivedOk(t)) bad.push({ sentence, figure: t });
+    const cleaned = sentence.replace(ordinalRe, "").replace(/3 stars/g, "");
+    // A figure is read whole, with any separators and percent sign, so "41,212" and "97%" are not mistaken for 41 and 97.
+    for (const t of cleaned.match(/\p{N}+(?:[.,]\p{N}+)*%?/gu) ?? []) if (!allowed.has(t)) bad.push({ sentence: raw, figure: t });
   }
   return bad;
 }

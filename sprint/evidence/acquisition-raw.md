@@ -130,3 +130,16 @@ exit=1
 ```
 
 Per case the blocking flags were: no operator name; identity not confirmed; subject rating and review count not verified; only 0 competitors verified (3 needed).
+
+## Re-run after the technical review (9 December 2026)
+
+The transcript above was recorded before two changes to the tool: `check` now exits 1 when a case is not ready (it exited 0 then, which is what the transcript shows), and the worksheet now counts the competitor work that has not started. The five cases were run again through the hardened pipeline. Each line is the last line of output and the exit status of the command itself.
+
+```
+P01, P02, P23, P24, P43 (identical for all five)
+check      4 blocking, 0 unacknowledged warnings. NOT READY.                                              exit=1
+worksheet  Estimated manual time remaining: about 21 minutes (an estimate, not yet timed on live listings).
+pdf        Refusing to issue: resolve the flags above, or pass --allow-draft for a watermarked draft.     exit=1
+```
+
+No PDF was written for any of the five.

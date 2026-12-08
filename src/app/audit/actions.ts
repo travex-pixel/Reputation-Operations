@@ -2,14 +2,16 @@
 
 import { FIELD_MAX, contactType, validateRequest, type FieldName, type RequestFormState } from "./fields";
 
+/** One line of plain text: control characters and line breaks become spaces, so a value cannot add lines of its own. */
 function clean(v: FormDataEntryValue | null, max = 500) {
-  return typeof v === "string" ? v.trim().slice(0, max) : "";
+  return typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, " ").replace(/\s+/g, " ").trim().slice(0, max) : "";
 }
 
 export async function requestBenchmark(_prev: RequestFormState, formData: FormData): Promise<RequestFormState> {
   // Honeypot: real users never see or fill this field.
   if (clean(formData.get("website_url"))) {
-    return { status: "success" };
+    // Never a confirmation: if a person's browser filled the hidden field, they must not be told it was sent.
+    return { status: "error", message: "We couldn’t take that request from this form. Please email us instead." };
   }
 
   const values: Record<FieldName, string> = {
@@ -43,6 +45,8 @@ export async function requestBenchmark(_prev: RequestFormState, formData: FormDa
         ...values,
         contactType: contactType(values.contact),
       }),
+      // The details go to the configured address and nowhere else: a redirect is treated as a failure.
+      redirect: "error",
       signal: AbortSignal.timeout(8000),
     });
     if (!res.ok) throw new Error(`Webhook responded ${res.status}`);

@@ -52,7 +52,7 @@ function fileName(business: string, asOf: string, draft: boolean) {
 }
 
 export async function POST(request: Request) {
-  if (!(request.headers.get("content-type") ?? "").includes("application/json")) {
+  if ((request.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase() !== "application/json") {
     return refuse(415, { error: "Send the case as application/json." });
   }
   const text = await readCapped(request);
@@ -74,22 +74,29 @@ export async function POST(request: Request) {
 
   // The server's clock, not the browser's, decides what is fresh.
   const asOf = new Date().toISOString();
-  const ready = readiness(c, asOf);
-  if (c.businesses.filter((b) => b.role === "subject").length !== 1) {
-    return refuse(422, { error: "A benchmark needs exactly one subject business.", flags: ready.blocks });
+  let ready: ReturnType<typeof readiness>;
+  let report: ReturnType<typeof buildReport>;
+  try {
+    ready = readiness(c, asOf);
+    if (c.businesses.filter((b) => b.role === "subject").length !== 1) {
+      return refuse(422, { error: "A benchmark needs exactly one subject business.", flags: ready.blocks });
+    }
+    if (!wantDraft && !ready.canIssue) {
+      return refuse(422, {
+        error: "Not ready to issue. Resolve the blocking items and acknowledge the warnings, or download a draft.",
+        blocks: ready.blocks,
+        openWarnings: ready.openWarnings,
+      });
+    }
+    const built = buildReport(c, asOf);
+    // Mirrors scripts/benchmark.tsx: draft state comes from readiness inside
+    // buildReport; a requested draft is always watermarked.
+    report = wantDraft ? { ...built, draft: true } : built;
+  } catch {
+    // Deliberately no detail: the error could echo case content.
+    console.error("benchmark pdf: the case could not be analysed");
+    return refuse(422, { error: "This case could not be analysed. Open it in the workspace and re-check each step." });
   }
-  if (!wantDraft && !ready.canIssue) {
-    return refuse(422, {
-      error: "Not ready to issue. Resolve the blocking items and acknowledge the warnings, or download a draft.",
-      blocks: ready.blocks,
-      openWarnings: ready.openWarnings,
-    });
-  }
-
-  const built = buildReport(c, asOf);
-  // Mirrors scripts/benchmark.tsx: draft state comes from readiness inside
-  // buildReport; a requested draft is always watermarked.
-  const report = wantDraft ? { ...built, draft: true } : built;
   const stray = verifyReport(report);
   if (stray.length) {
     return refuse(422, { error: "Figures in the report text are not in the verified evidence.", stray });

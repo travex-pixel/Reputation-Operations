@@ -4,7 +4,7 @@ import { analyse, recommend, type Opportunity } from "../../src/lib/benchmark/an
 import { buildReport, verifyReport } from "../../src/lib/benchmark/report";
 import { readiness } from "../../src/lib/benchmark/checks";
 import { observed, unavailable } from "../../src/lib/benchmark/builders";
-import { ASOF, AT, BY, biz, daysBefore, makeCase, type CompVals, type SubjectVals } from "./helpers";
+import { ASOF, AT, BY, biz, daysBefore, makeCase, themeEvidence, type CompVals, type SubjectVals } from "./helpers";
 
 const oppIds = (c: ReturnType<typeof makeCase>) => analyse(c, ASOF).opportunities.map((o) => o.id);
 const fires = (id: string, opts: Parameters<typeof makeCase>[0]) => oppIds(makeCase(opts)).includes(id);
@@ -145,10 +145,10 @@ test("low_share fires at 3 or more low reviews in the last 10, not at 2, not whe
 
 test("low_share quotes the first complaint theme only when enough reviews were read", () => {
   const withThemes = makeCase({ subject: { low: 3 } });
-  biz(withThemes, "s-1").themes = { reviewsRead: 10, praise: [], complaints: ["Late arrival."], evidence: null };
+  biz(withThemes, "s-1").themes = { reviewsRead: 10, praise: [], complaints: ["Late arrival."], evidence: themeEvidence() };
   assert.match(opp(withThemes, "low_share")!.finding, /recurring complaint was late arrival\.$/);
   const few = makeCase({ subject: { low: 3 } });
-  biz(few, "s-1").themes = { reviewsRead: 4, praise: [], complaints: ["Late arrival."], evidence: null };
+  biz(few, "s-1").themes = { reviewsRead: 4, praise: [], complaints: ["Late arrival."], evidence: themeEvidence() };
   assert.doesNotMatch(opp(few, "low_share")!.finding, /late arrival/i);
 });
 
@@ -284,7 +284,7 @@ test("listing_basics fires only on verified false for website or hours, and name
 test("theme fires with 5+ reviews read and a complaint, but not when low_share already says it", () => {
   const c = (read: number, complaints: string[], low = 0) => {
     const k = makeCase({ subject: { low } });
-    biz(k, "s-1").themes = { reviewsRead: read, praise: [], complaints, evidence: null };
+    biz(k, "s-1").themes = { reviewsRead: read, praise: [], complaints, evidence: themeEvidence() };
     return oppIds(k);
   };
   assert.ok(c(5, ["Late arrival."]).includes("theme"));
@@ -410,7 +410,7 @@ test("recommend keeps priority order of first appearance and handles empty, plat
 });
 
 test("report recommendations are capped at 5 even when more actions exist", () => {
-  const c = makeCase({ subject: { low: 3, lowUn: 2, rating: 4.3, newest: "m6", count: 10, replies: 1 }, comps: comps({ replies: 8 }, { replies: 9 }, { replies: 8 }) });
+  const c = makeCase({ subject: { low: 3, lowUn: 2, rating: 4.3, newest: "m6", tenth: "y1", count: 10, replies: 1 }, comps: comps({ replies: 8 }, { replies: 9 }, { replies: 8 }) });
   biz(c, "s-1").listing!.claimed = observed(false, BY, "https://x.test", AT);
   biz(c, "s-1").listing!.websiteLinked = observed(false, BY, "https://x.test", AT);
   biz(c, "s-1").otherPlatforms = [{ platform: "hipages", rating: observed(3.0, BY, "https://p.test", AT), reviewCount: observed(12, BY, "https://p.test", AT) }];

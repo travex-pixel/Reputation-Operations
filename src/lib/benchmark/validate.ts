@@ -1,4 +1,4 @@
-import { AGE_BANDS, type BenchmarkCase } from "./types";
+import { AGE_BANDS, GOOGLE_KEYS, LISTING_KEYS, type BenchmarkCase } from "./types";
 
 /**
  * Shape check for a benchmark case arriving from outside the engine: a file
@@ -14,7 +14,8 @@ const MAX_BUSINESSES = 12;
 const METHODS = ["operator_observed", "public_register", "owner_supplied", "third_party_page"];
 const CHANNELS = ["website", "phone", "sms", "email", "in_person", "test"];
 const AGE_KEYS: string[] = AGE_BANDS.map((b) => b.key);
-const GOOGLE_KEYS = ["rating", "reviewCount", "newestReviewAge", "tenthReviewAge", "recentLow", "recentReplies", "recentLowUnanswered"] as const;
+/** No figure this system records is anywhere near this size. Keeps a tampered file from asking for huge allocations. */
+const MAX_NUMBER = 10_000_000;
 const AGE_METRICS = new Set<string>(["newestReviewAge", "tenthReviewAge"]);
 
 class Invalid extends Error {}
@@ -24,6 +25,17 @@ function str(o: Obj, k: string, where: string, optional = false): void {
   if (v === undefined && optional) return;
   if (typeof v !== "string") throw new Invalid(`${where}.${k} must be text`);
   if (v.length > MAX_TEXT) throw new Invalid(`${where}.${k} is too long`);
+}
+
+function date(o: Obj, k: string, where: string, optional = false): void {
+  if (o[k] === undefined && optional) return;
+  str(o, k, where);
+  if (Number.isNaN(new Date(o[k] as string).getTime())) throw new Invalid(`${where}.${k} is not a date`);
+}
+
+function onlyKeys(o: Obj, allowed: readonly string[], where: string): void {
+  const extra = Object.keys(o).filter((k) => !allowed.includes(k));
+  if (extra.length) throw new Invalid(`${where} has an item this system does not record`);
 }
 
 function evidence(x: unknown, where: string) {
@@ -39,7 +51,7 @@ function metric(x: unknown, kind: "number" | "age" | "boolean", where: string) {
   if (!isObj(x)) throw new Invalid(`${where} must be an object`);
   const v = x.value;
   if (v !== null) {
-    if (kind === "number" && (typeof v !== "number" || !Number.isFinite(v))) throw new Invalid(`${where}.value must be a number or null`);
+    if (kind === "number" && (typeof v !== "number" || !Number.isFinite(v) || Math.abs(v) > MAX_NUMBER)) throw new Invalid(`${where}.value must be a number or null`);
     if (kind === "age" && (typeof v !== "string" || !AGE_KEYS.includes(v))) throw new Invalid(`${where}.value must be an age band or null`);
     if (kind === "boolean" && typeof v !== "boolean") throw new Invalid(`${where}.value must be yes/no or null`);
   }
@@ -63,13 +75,15 @@ function business(x: unknown, where: string) {
   str(id, "confirmedAt", `${where}.identity`, true);
   str(id, "note", `${where}.identity`, true);
   if (x.selection !== undefined) {
-    if (!isObj(x.selection) || typeof x.selection.position !== "number" || typeof x.selection.reason !== "string") throw new Invalid(`${where}.selection is malformed`);
+    if (!isObj(x.selection) || typeof x.selection.position !== "number" || !Number.isFinite(x.selection.position) || typeof x.selection.reason !== "string" || x.selection.reason.length > MAX_TEXT) throw new Invalid(`${where}.selection is malformed`);
   }
   if (!isObj(x.google)) throw new Invalid(`${where}.google is missing`);
+  onlyKeys(x.google, GOOGLE_KEYS, `${where}.google`);
   for (const k of GOOGLE_KEYS) metric(x.google[k], AGE_METRICS.has(k) ? "age" : "number", `${where}.google.${k}`);
   if (x.listing !== undefined) {
     if (!isObj(x.listing)) throw new Invalid(`${where}.listing is malformed`);
-    for (const k of ["websiteLinked", "hoursShown", "claimed"]) metric(x.listing[k], "boolean", `${where}.listing.${k}`);
+    onlyKeys(x.listing, LISTING_KEYS, `${where}.listing`);
+    for (const k of LISTING_KEYS) metric(x.listing[k], "boolean", `${where}.listing.${k}`);
   }
   if (x.otherPlatforms !== undefined) {
     if (!Array.isArray(x.otherPlatforms) || x.otherPlatforms.length > 6) throw new Invalid(`${where}.otherPlatforms is malformed`);
@@ -82,7 +96,7 @@ function business(x: unknown, where: string) {
   }
   if (x.themes !== undefined) {
     const t = x.themes;
-    if (!isObj(t) || typeof t.reviewsRead !== "number" || !Number.isFinite(t.reviewsRead)) throw new Invalid(`${where}.themes is malformed`);
+    if (!isObj(t) || typeof t.reviewsRead !== "number" || !Number.isInteger(t.reviewsRead) || t.reviewsRead < 0 || t.reviewsRead > 1000) throw new Invalid(`${where}.themes is malformed`);
     strArray(t.praise, `${where}.themes.praise`, 6);
     strArray(t.complaints, `${where}.themes.complaints`, 6);
     evidence(t.evidence, `${where}.themes.evidence`);
@@ -95,21 +109,26 @@ export function parseBenchmarkCase(x: unknown): ParseResult {
   try {
     if (!isObj(x)) throw new Invalid("not a benchmark case");
     if (x.schema !== 1) throw new Invalid("schema must be 1");
-    for (const k of ["id", "createdAt", "updatedAt", "operator", "searchQuery"]) str(x, k, "case");
-    str(x, "searchObservedAt", "case", true);
+    for (const k of ["id", "operator", "searchQuery"]) str(x, k, "case");
+    date(x, "createdAt", "case");
+    date(x, "updatedAt", "case");
+    date(x, "searchObservedAt", "case", true);
     str(x, "operatorNote", "case", true);
-    str(x, "issuedAt", "case", true);
+    date(x, "issuedAt", "case", true);
     const r = x.request;
     if (!isObj(r)) throw new Invalid("case.request is missing");
-    for (const k of ["businessName", "suburb", "industry", "receivedAt"]) str(r, k, "request");
+    for (const k of ["businessName", "suburb", "industry"]) str(r, k, "request");
+    date(r, "receivedAt", "request");
     for (const k of ["contactName", "contact", "listingLink", "note"]) str(r, k, "request", true);
     if (!CHANNELS.includes(r.channel as string)) throw new Invalid("request.channel is not recognised");
     if (!Array.isArray(x.businesses) || x.businesses.length > MAX_BUSINESSES) throw new Invalid(`case.businesses must be a list of up to ${MAX_BUSINESSES}`);
     x.businesses.forEach((b, i) => business(b, `businesses.${i}`));
+    const ids = (x.businesses as Obj[]).map((b) => b.id);
+    if (new Set(ids).size !== ids.length) throw new Invalid("two businesses share an id");
     strArray(x.acknowledged, "case.acknowledged", 200);
     if (x.status !== "draft" && x.status !== "issued") throw new Invalid("case.status must be draft or issued");
     if (x.illustrative !== undefined && typeof x.illustrative !== "boolean") throw new Invalid("case.illustrative must be true or false");
-    if (x.minutesSpent !== undefined && (typeof x.minutesSpent !== "number" || !Number.isFinite(x.minutesSpent) || x.minutesSpent < 0)) throw new Invalid("case.minutesSpent must be a positive number");
+    if (x.minutesSpent !== undefined && (typeof x.minutesSpent !== "number" || !Number.isFinite(x.minutesSpent) || x.minutesSpent < 0 || x.minutesSpent > 100_000)) throw new Invalid("case.minutesSpent must be a positive number");
     return { ok: true, value: x as unknown as BenchmarkCase };
   } catch (e) {
     if (e instanceof Invalid) return { ok: false, error: e.message };

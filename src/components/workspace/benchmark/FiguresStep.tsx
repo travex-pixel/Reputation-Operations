@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { observed, unavailable } from "@/lib/benchmark/builders";
 import { PROTOCOL, listingUrlFor, remainingMinutes, statusOf, worksheet, type WorksheetItem } from "@/lib/benchmark/protocol";
+import { hasFigure } from "@/lib/benchmark/checks";
 import { AGE_BANDS, emptyMetric, type BenchmarkCase, type BusinessRecord, type ListingBasics, type Metric, type OtherPlatform } from "@/lib/benchmark/types";
 import { Card, Field, Input, Select, WsButton } from "../ui";
 import { OpenLink, StatusChip, fmtWhen, markedUnavailable, type StepKey, type Update } from "./shared";
@@ -299,7 +300,9 @@ function ValueInput({ id, kind, disabled, onSave }: { id: string; kind: Kind; di
   }
 
   const submit = () => {
-    const t = text.trim().replace(",", ".");
+    const typed = text.trim();
+    // A rating may be typed with a decimal comma. A count may carry the thousands comma Google shows ("1,234").
+    const t = kind === "rating" ? typed.replace(",", ".") : typed;
     if (kind === "rating") {
       if (!/^\d(\.\d)?$/.test(t) || Number(t) < 1 || Number(t) > 5) return setError("Type the rating exactly as shown, between 1.0 and 5.0, for example 4.7.");
       onSave(Math.round(Number(t) * 10) / 10);
@@ -540,6 +543,8 @@ function ThemesBlock({ b, operator, url, setB }: { b: BusinessRecord; operator: 
     const p = praise.map((s) => s.trim()).filter(Boolean);
     const cpl = complaints.map((s) => s.trim()).filter(Boolean);
     if (!p.length && !cpl.length) return setError("Write at least one line, or leave this section out.");
+    if (Number(n) > PROTOCOL.maxReviewsRead) return setError(`Enter how many reviews you read in full, up to ${PROTOCOL.maxReviewsRead}.`);
+    if ([...p, ...cpl].some(hasFigure)) return setError("Describe each theme in words, with no numbers. The report prints every figure from the evidence itself.");
     const ev = observed(true, operator, url, new Date().toISOString(), PROTOCOL.googleSource).evidence;
     setB((x) => void (x.themes = { reviewsRead: Number(n), praise: p, complaints: cpl, evidence: ev }));
     setError("");

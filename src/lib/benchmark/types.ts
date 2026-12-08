@@ -68,6 +68,10 @@ export interface GoogleMetrics {
   recentLowUnanswered: Metric<number>;
 }
 
+/** The only keys a case may carry under `google` and `listing`. Anything else is refused, never printed. */
+export const GOOGLE_KEYS = ["rating", "reviewCount", "newestReviewAge", "tenthReviewAge", "recentLow", "recentReplies", "recentLowUnanswered"] as const;
+export const LISTING_KEYS = ["websiteLinked", "hoursShown", "claimed"] as const;
+
 export interface OtherPlatform {
   platform: string; // "Facebook", "ProductReview", "hipages", "Trustpilot" ...
   rating: Metric<number>;

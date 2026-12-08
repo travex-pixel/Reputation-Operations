@@ -103,7 +103,7 @@ export function CheckStep({ c, now, update, go }: { c: BenchmarkCase; now: strin
         <Field
           label="Your note for the summary (optional)"
           htmlFor="op-note"
-          hint="A few sentences in your own words. Any figure you type must match one you recorded, or it is flagged above."
+          hint="A few sentences in your own words, with no numbers. The report prints every verified figure itself, with its source."
         >
           <TextArea id="op-note" value={c.operatorNote ?? ""} onChange={(e) => update((d) => void (d.operatorNote = e.target.value))} />
         </Field>
