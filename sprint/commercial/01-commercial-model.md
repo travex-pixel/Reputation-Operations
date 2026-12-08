@@ -206,14 +206,14 @@ Red team (`sprint/reviews/commercial-red-team.md`):
 | 7 | Selling time counts dialling only | Partly adopted. Hand-over hours are added to every Benchmark, and calls per hour include list building and Do Not Call checks. Monthly invoicing and chasing are still not counted |
 | 8 | Capacity assumed 80 hours | Adopted. Section 7 shows 35 and 80, and why capacity may not be reached |
 | 9 | Terms, defamation, no lawyer review | Adopted. Monthly Watch checks the customer's own listing only. Lawyer review comes before charging. Its cost is not yet in the model |
-| 10 | "What they see" wording | Adopted in section 9. The site and report wording sit outside this document |
+| 10 | "What they see" wording | Adopted in section 9. The site now says "what someone sees when they search for your trade in your area, on the day we look", and the report states the search and its date |
 | 11 | The report may not be worth the price | Adopted as a kill rule. Cutting the report to two pages is not decided. Decide after Stage 1 feedback |
 | 12 | Warm-lead metric cannot be measured | Adopted. Measure calls per prepaid order |
 | 13 | A$190 is a reference price never charged | Adopted in section 1 |
-| 14 | "We don't ring you to sell" | Adopted. The site line must change before any cold call. Outside this document |
+| 14 | "We don't ring you to sell" | Adopted. The line has been removed from the site |
 
 Fact check (`sprint/reviews/fact-check.md`), items about this model:
 
 - Items 1 to 4 and 9: the wrong, overstated and unsupported claims are removed. Items 5 and 6: the verification and Watch hours are replaced by the script's inputs, labelled as not yet timed.
 - Items 7 and 8: A$50 an hour is labelled an assumption. Revision 1's base call rate is gone. The base is now a 3% assumption and the proxy is stated. Items 10 and 11: the data-source and legal wording is corrected in section 9. Item 24: A$190 is stated as your decision, not a fact.
-- Item 12: the offer is now prepaid with a refund, and the feedback request is stated. The site still says pay after reading and does not mention the feedback. Change it before Stage 1.
+- Item 12: the offer is now prepaid with a refund, and the feedback request is stated. The site now says the same: paid up front, refunded in full if not useful, 20 minutes of feedback asked.
