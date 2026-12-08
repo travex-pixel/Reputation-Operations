@@ -75,3 +75,29 @@ g(){ pdftotext -layout /tmp/o.pdf - | grep -n -iE "$1"; }
 8. `proxy.ts` and `unlockAction`: gate on, cookie forged, route coverage. I could not test the gate over HTTP because the dev server has no passcode.
 9. Intake action and `RequestForm`: honeypot, demonstration state, webhook failure.
 10. A production build: error bodies, cache headers, and whether encoded or mixed-case paths reach the route.
+
+
+## Disposition (added by the builder after the review, 8 December 2026)
+
+The findings above are the reviewer's and are unchanged. This section records what was done.
+
+| Findings | Status |
+|---|---|
+| 1 to 9 | Fixed, with tests in `tests/benchmark/redteam.test.ts` |
+| 10 | Fixed: every AI and Places action checks the workspace cookie |
+| 11 | **Open, founder decision.** Real ratings in `research/prospect-list-v2.csv` and the prospect seed predate the sprint. Removing them breaks the prospect list. Recorded in `SPRINT.md` |
+| 12, 13 | Fixed, with tests |
+| 14 | Mostly fixed: numerals in the operator name, theme lines and platform names block; unavailable reasons are no longer printed. Business names, suburb, trade and search wording still print as typed |
+| 15 | Partly fixed: a warning when the recorded positions do not match the method statement. Words in free text are warned about, not blocked |
+| 16 to 18 | Fixed, with tests |
+| 19 | Partly fixed: imports over 256 KB are refused and a storage failure is reported. Unknown top-level fields in an imported case are still kept |
+| 20 | Fixed, with a test |
+| 21 | Mostly fixed: keyed digest cookie, constant-time comparison, 600 ms per attempt. Tested over HTTP on a production build (`.impeccable/review/gate-check.js`, 10 of 10). No per-visitor rate limit; there is no store to count in |
+| 22 | Partly fixed: the delivery call refuses redirects. No throttle on the intake |
+| 23 to 27 | Fixed, with tests |
+| 28 | Mostly fixed: usage, exit codes, malformed JSON and argument parsing. Fonts still load from the working directory |
+| 29 to 31 | Fixed |
+
+Count: 24 fixed, 6 partly fixed, 1 left for the founder.
+
+Untested behaviours 1 to 6, 8 (unit and HTTP) and 9 now have tests. 7 (`caseStore`) is covered only by the browser suite. 10 is covered for the gate and the PDF route by the production-build check.

@@ -92,3 +92,32 @@ One fixture was wrong: the five-competitor case copied a competitor together wit
 # fail 0
 ```
 
+
+## Fourth run, after the technical red-team (8 December 2026)
+
+The technical review (`sprint/reviews/technical-red-team.md`) listed ten behaviours with no test. `tests/benchmark/redteam.test.ts` now covers them, one test or more per fixed finding:
+
+| Finding | Test area |
+|---|---|
+| Unsourced numbers through the note or theme lines | Any numeral in the note, the operator name or a theme line blocks issue; the independent verifier refuses it too, including unicode digits, separators and percentages |
+| Themes without evidence | Theme lines are left out unless they carry complete, fresh evidence and a whole count of reviews read |
+| Incomplete evidence | Blank source, observer or date, and any link that is not https, leave the figure unverified |
+| Median and gap | The median printed in the prose equals the one the chart uses; the gap rule holds at the exact threshold |
+| Shape check | Unknown fields, bad dates, repeated ids and absurd counts are refused by `parseBenchmarkCase` |
+| Other platforms | Rating and count ranges and blank names |
+| Draft mark | Read back from the rendered PDF on every page and in the title; absent from a final |
+| Links | Only https links are drawn as links in the PDF |
+| PDF route | Status codes for content type, malformed input, a blocked case, a draft and a ready case |
+| Command line | Usage and exit codes, malformed JSON, pinned date forces a draft for a real case |
+| Intake | Hidden field, demonstration state, line breaks, phone format |
+| Gate | Token format and comparison |
+
+Eight existing tests were updated to the stricter rules (for example, a sixth competitor now blocks, and theme lines need evidence).
+
+```
+# tests 171
+# pass 171
+# fail 0
+```
+
+The workspace gate was also run over HTTP against a production build with a test passcode (`.impeccable/review/gate-check.js`): 10 of 10. No cookie and an old-format forged cookie are both turned away from the workspace and the PDF route, a wrong passcode is refused, the right one opens the workspace, and the PDF route then returns a final PDF.
